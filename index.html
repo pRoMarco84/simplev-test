@@ -269,8 +269,8 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-end gap-1.5 shrink-0">
-          <button id="btn-open-scan" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm shrink-0 transition">
+        <div class="flex items-center justify-end">
+          <button id="btn-open-scan" type="button" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm shrink-0 transition">
             <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
             <span>+ Scan</span>
           </button>
@@ -279,11 +279,28 @@
     </div>
   </header>
 
-  <!-- NUR FLAMME IM AKTIVEN QUIZ-LAUF (Menüleiste ausgeblendet) -->
-  <div id="quiz-only-streak-bar" class="hidden bg-white/95 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800 px-3 py-1.5 shrink-0 z-20 flex items-center justify-center">
-    <div id="quiz-streak-badge" title="Deine Lern-Serie" class="w-11 h-11 rounded-full bg-gradient-to-br from-amber-100 via-orange-100 to-amber-200 dark:from-amber-950 dark:via-orange-950 dark:to-amber-900 border-2 border-amber-400 dark:border-amber-600 text-amber-800 dark:text-amber-200 shadow-xs flex flex-col items-center justify-center leading-none transition-all duration-300">
-      <i id="quiz-streak-flame-icon" data-lucide="flame" class="w-4 h-4 text-orange-500 fill-orange-500"></i>
-      <span id="quiz-streak-counter" class="text-[11px] font-extrabold mt-0.5">0</span>
+  <!-- NUR FLAMME IM AKTIVEN QUIZ-LAUF (Menüleiste ausgeblendet: Links Fortschritt | Mitte Flamme | Rechts Menü) -->
+  <div id="quiz-only-streak-bar" class="hidden bg-white/95 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800 px-3 py-1.5 shrink-0 z-20">
+    <div class="max-w-3xl mx-auto grid grid-cols-3 items-center gap-2">
+      <div class="flex items-center justify-start min-w-0">
+        <span id="card-score-badge" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold truncate">
+          0/5 | 0/5
+        </span>
+      </div>
+
+      <div class="flex items-center justify-center">
+        <div id="quiz-streak-badge" title="Deine Lern-Serie" class="w-11 h-11 rounded-full bg-gradient-to-br from-amber-100 via-orange-100 to-amber-200 dark:from-amber-950 dark:via-orange-950 dark:to-amber-900 border-2 border-amber-400 dark:border-amber-600 text-amber-800 dark:text-amber-200 shadow-xs flex flex-col items-center justify-center leading-none transition-all duration-300">
+          <i id="quiz-streak-flame-icon" data-lucide="flame" class="w-4 h-4 text-orange-500 fill-orange-500"></i>
+          <span id="quiz-streak-counter" class="text-[11px] font-extrabold mt-0.5">0</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end">
+        <button id="btn-exit-quiz" type="button" title="Zurück zur Übersicht / Menü einblenden" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition">
+          <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+          <span>Menü</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -355,12 +372,6 @@
         </span>
 
         <div class="flex items-center gap-1.5">
-          <span id="card-score-badge" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold">
-            0/5 | 0/5
-          </span>
-          <button id="btn-exit-quiz" type="button" title="Zurück zur Übersicht / Menü einblenden" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-indigo-600 text-xs font-semibold transition">
-            Menü
-          </button>
           <!-- Bearbeiten erst nach Beantwortung sichtbar -->
           <button id="btn-edit-current-card" type="button" disabled title="Bearbeiten erst nach Antwort möglich" class="hidden p-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-indigo-600 dark:text-slate-400 transition">
             <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
