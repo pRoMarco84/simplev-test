@@ -251,26 +251,32 @@
       </div>
 
       <div class="flex items-center justify-between gap-2">
-        <div class="px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-1.5">
-          <i data-lucide="trophy" class="w-3.5 h-3.5 shrink-0"></i>
-          <span id="learned-counter">0</span>
+        <div class="flex-1 flex justify-start">
+          <div class="px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="trophy" class="w-3.5 h-3.5 shrink-0"></i>
+            <span id="learned-counter">0</span>
+          </div>
         </div>
 
-        <div id="streak-badge" title="Deine Lern-Serie" class="px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-100 via-orange-100 to-amber-200 dark:from-amber-950 dark:via-orange-950 dark:to-amber-900 border border-amber-400 dark:border-amber-600 text-amber-800 dark:text-amber-200 flex items-center gap-1 transition-all duration-300">
-          <i id="streak-flame-icon" data-lucide="flame" class="w-3.5 h-3.5 text-orange-500 fill-orange-500"></i>
-          <span id="streak-counter" class="text-xs font-extrabold">0</span>
+        <div class="flex-1 flex justify-center">
+          <div id="streak-badge" title="Deine Lern-Serie" class="px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-100 via-orange-100 to-amber-200 dark:from-amber-950 dark:via-orange-950 dark:to-amber-900 border border-amber-400 dark:border-amber-600 text-amber-800 dark:text-amber-200 flex items-center gap-1 transition-all duration-300">
+            <i id="streak-flame-icon" data-lucide="flame" class="w-3.5 h-3.5 text-orange-500 fill-orange-500"></i>
+            <span id="streak-counter" class="text-xs font-extrabold">0</span>
+          </div>
         </div>
 
-        <div id="direction-pills" class="inline-flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
-          <button type="button" data-dir="both" class="dir-btn px-2 py-1 rounded-lg font-bold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition">
-            ⇄
-          </button>
-          <button type="button" data-dir="f2d" id="dir-btn-f2d" class="dir-btn px-2 py-1 rounded-lg font-medium text-slate-600 dark:text-slate-300 transition">
-            🇫🇷→🇩🇪
-          </button>
-          <button type="button" data-dir="d2f" id="dir-btn-d2f" class="dir-btn px-2 py-1 rounded-lg font-medium text-slate-600 dark:text-slate-300 transition">
-            🇩🇪→🇫🇷
-          </button>
+        <div class="flex-1 flex justify-end">
+          <div id="direction-pills" class="inline-flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
+            <button type="button" data-dir="both" class="dir-btn px-2 py-1 rounded-lg font-bold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition">
+              ⇄
+            </button>
+            <button type="button" data-dir="f2d" id="dir-btn-f2d" class="dir-btn px-2 py-1 rounded-lg font-medium text-slate-600 dark:text-slate-300 transition">
+              🇫🇷→🇩🇪
+            </button>
+            <button type="button" data-dir="d2f" id="dir-btn-d2f" class="dir-btn px-2 py-1 rounded-lg font-medium text-slate-600 dark:text-slate-300 transition">
+              🇩🇪→🇫🇷
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -2092,10 +2098,14 @@
     }
 
     function openReviewModal(pairs, rawFallbackText = '') {
+      const scanModal = document.getElementById('modal-scan');
+      const reviewModal = document.getElementById('modal-review');
+
       if (!Array.isArray(pairs) || !pairs.length) {
         if (rawFallbackText && rawFallbackText.trim()) {
-          document.getElementById('bulk-paste-textarea').value = rawFallbackText.trim();
-          document.getElementById('modal-scan').classList.remove('hidden');
+          const bulkArea = document.getElementById('bulk-paste-textarea');
+          if (bulkArea) bulkArea.value = rawFallbackText.trim();
+          if (scanModal) scanModal.classList.remove('hidden');
           showToast('Text erkannt – bitte Zeilen kurz prüfen');
           return;
         }
@@ -2128,8 +2138,12 @@
         };
       });
 
-      document.getElementById('modal-scan').classList.add('hidden');
-      document.getElementById('modal-review').classList.remove('hidden');
+      if (scanModal) scanModal.classList.add('hidden');
+      if (reviewModal) {
+        reviewModal.classList.remove('hidden');
+        reviewModal.style.display = 'flex';
+        reviewModal.style.zIndex = '90';
+      }
       renderReviewItems();
     }
 
@@ -2322,7 +2336,7 @@
     function commitReviewItems() {
       const subj = getActiveSubject();
       if (!subj) return;
-      const selectedUnit = document.getElementById('review-bulk-unit').value || '';
+      const selectedUnit = document.getElementById('review-bulk-unit')?.value || '';
       let added = 0;
       let merged = 0;
 
@@ -2346,7 +2360,14 @@
       saveState();
       renderUnitTabs();
       updateHeaderStats();
-      document.getElementById('modal-review').classList.add('hidden');
+
+      const reviewModal = document.getElementById('modal-review');
+      if (reviewModal) {
+        reviewModal.classList.add('hidden');
+        reviewModal.style.display = '';
+      }
+      reviewDraftItems = [];
+
       showToast(`${added} neu hinzugefügt, ${merged} zusammengeführt`);
       if (quizStarted) loadNextCard();
       else showWelcomeScreen();
@@ -2472,7 +2493,7 @@
         const pairs = parsePairsFromText(rawOut);
         setScanProgress(
           pairs.length > 0
-            ? `4/4 Fertig: ${pairs.length} Wortpaar(e) erkannt`
+            ? `4/4 Fertig: ${pairs.length} Wortpaar(e) erkannt – öffne Liste...`
             : '4/4 Abgeschlossen: Keine Wortpaare im Bild erkannt',
           100,
           true,
@@ -2485,7 +2506,7 @@
               setScanProgress('', 0, false, false);
               openReviewModal(pairs, rawOut);
             }
-          }, 400);
+          }, 120);
         } else {
           showToast('Keine gültigen Wortpaare erkannt – bitte prüfen, ob die Striche klar sichtbar sind.');
         }
@@ -3123,7 +3144,19 @@
         btn.addEventListener('click', () => {
           const id = btn.getAttribute('data-close-modal');
           const el = document.getElementById(id);
-          if (el) el.classList.add('hidden');
+          if (el) {
+            el.classList.add('hidden');
+            el.style.display = '';
+          }
+        });
+      });
+
+      document.querySelectorAll('[id^="modal-"]').forEach((modalEl) => {
+        modalEl.addEventListener('click', (e) => {
+          if (e.target === modalEl) {
+            modalEl.classList.add('hidden');
+            modalEl.style.display = '';
+          }
         });
       });
 
