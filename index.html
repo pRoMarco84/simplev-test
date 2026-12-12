@@ -2226,7 +2226,6 @@
       });
     }
 
-    // Zeigt die erkannte Liste direkt unter dem Scan-Bereich an, damit der User sofort dort auswählen und speichern kann
     function renderInlineScanReview() {
       const section = document.getElementById('scan-inline-review-section');
       const listEl = document.getElementById('scan-inline-items-list');
@@ -2240,6 +2239,7 @@
       }
 
       section.classList.remove('hidden');
+      section.style.display = 'flex';
       listEl.innerHTML = '';
 
       const selectedItems = reviewDraftItems.filter((i) => i.checked && i.action !== 'skip');
@@ -2325,6 +2325,10 @@
         }
 
         listEl.appendChild(row);
+      });
+
+      requestAnimationFrame(() => {
+        section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       });
     }
 
@@ -2738,11 +2742,11 @@
         );
 
         if (pairs.length > 0) {
-          setTimeout(() => {
-            if (activeScanAbortController === controller) {
-              openReviewModal(pairs, rawOut, true);
-            }
-          }, 120);
+          reviewDraftItems = buildReviewItemsFromPairs(pairs);
+          renderInlineScanReview();
+          if (!controller.signal.aborted) {
+            openReviewModal(pairs, rawOut, true);
+          }
         } else {
           showToast('Keine gültigen Wortpaare erkannt – bitte prüfen, ob die Striche klar sichtbar sind.');
         }
