@@ -891,7 +891,6 @@
       ctx.stroke();
       ctx.clip();
 
-      // Linker Schenkel: Deutschland (schwarz, rot, gold)
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(15 * s, 24 * s);
@@ -910,7 +909,6 @@
       ctx.fillRect(0, 62 * s, size, 20 * s);
       ctx.restore();
 
-      // Mittlerer weißer Steg
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 3.2 * s;
       ctx.beginPath();
@@ -918,7 +916,6 @@
       ctx.lineTo(42.5 * s, 81 * s);
       ctx.stroke();
 
-      // Rechter Schenkel: 1. UK oben
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(48 * s, 24 * s);
@@ -954,7 +951,6 @@
       ctx.fillRect(48 * s, 31.8 * s, 36 * s, 2.4 * s);
       ctx.restore();
 
-      // Rechter Schenkel: 2. Frankreich Mitte (leicht schräg)
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(49 * s, 43.5 * s);
@@ -972,7 +968,6 @@
       ctx.fillRect(69 * s, 43 * s, 13 * s, 20 * s);
       ctx.restore();
 
-      // Rechter Schenkel: 3. Russland unten
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(45 * s, 63 * s);
@@ -990,7 +985,6 @@
       ctx.fillRect(42 * s, 75.2 * s, 34 * s, 6 * s);
       ctx.restore();
 
-      // Trennlinien im rechten Schenkel
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 2.8 * s;
       ctx.beginPath();
@@ -1566,6 +1560,7 @@
 
     // ==================== STARTBILDSCHIRM & QUIZ-LOGIK ====================
     function showWelcomeScreen() {
+      stopSpeechRecognition(true);
       quizStarted = false;
       const subj = getActiveSubject();
       if (!subj) return;
@@ -1759,6 +1754,8 @@
 
       input.value = '';
       input.disabled = false;
+      input.readOnly = false;
+      input.setAttribute('inputmode', 'text');
       input.inputMode = useNativeCyrillicKb ? 'text' : 'none';
 
       const targetLang = currentCardDir === 'f2d' ? 'de-DE' : (subj?.lang || 'fr-FR');
@@ -2542,7 +2539,6 @@
         if (currentCard) speakText(currentCardDir === 'f2d' ? currentCard.foreign : currentCard.german, 0.5);
       });
 
-      // Unten nach der Antwort gezielt die Lösung / das Wort vorlesen lassen
       document.getElementById('btn-speak-solution').addEventListener('click', () => {
         if (!currentCard) return;
         const solutionText = currentCardDir === 'f2d' ? currentCard.german : currentCard.foreign;
@@ -2557,11 +2553,29 @@
 
       document.getElementById('btn-mic-record').addEventListener('click', startSpeechRecognition);
       document.getElementById('btn-switch-to-keyboard').addEventListener('click', () => {
+        stopSpeechRecognition(true);
         currentCardMode = 'type';
+        useNativeCyrillicKb = true;
         document.getElementById('area-speak').classList.add('hidden');
         document.getElementById('area-type').classList.remove('hidden');
         setupTypeMode(getActiveSubject());
-        document.getElementById('type-input').focus();
+        const input = document.getElementById('type-input');
+        input.readOnly = false;
+        input.disabled = false;
+        input.setAttribute('inputmode', 'text');
+        input.inputMode = 'text';
+        const toggleNativeBtn = document.getElementById('btn-toggle-native-kb');
+        if (toggleNativeBtn) {
+          toggleNativeBtn.textContent = 'Handy-Tastatur: An';
+        }
+        input.focus({ preventScroll: false });
+        requestAnimationFrame(() => {
+          input.focus({ preventScroll: false });
+          try {
+            const len = input.value.length;
+            input.setSelectionRange(len, len);
+          } catch (e) {}
+        });
       });
 
       document.getElementById('btn-toggle-native-kb').addEventListener('click', (e) => {
@@ -2569,6 +2583,9 @@
         const input = document.getElementById('type-input');
         input.inputMode = useNativeCyrillicKb ? 'text' : 'none';
         e.target.textContent = `Handy-Tastatur: ${useNativeCyrillicKb ? 'An' : 'Aus'}`;
+        if (useNativeCyrillicKb) {
+          input.focus();
+        }
       });
 
       document.getElementById('btn-primary-action').addEventListener('click', () => {
