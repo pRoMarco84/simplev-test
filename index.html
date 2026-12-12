@@ -145,55 +145,60 @@
   </style>
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans flex flex-col select-none">
-
-  <!-- Wiederverwendbares SimpleV Flaggen-Emblem mit feinen weißen Outlines -->
+  <!-- Wiederverwendbares SimpleV Flaggen-Emblem exakt nach Vorlage -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
+      <!-- Linker Schenkel: Deutschland (Schwarz-Rot-Gold bis in die untere Spitze) -->
       <clipPath id="svLeftClip">
-        <path d="M16 16 L34 16 L49 62 L44 83 Z" />
+        <path d="M21.5 23.5 L38.5 23.5 L49.5 55.5 L42.5 76.5 Z" />
       </clipPath>
-      <clipPath id="svRightClip">
-        <path d="M66 16 L84 16 L56 83 L51 62 Z" />
+      <!-- Rechter Schenkel oben: Großbritannien (Union Jack) -->
+      <clipPath id="svUkClip">
+        <path d="M61.5 23.5 L78.5 23.5 L72.5 40.5 L55.5 40.5 Z" />
       </clipPath>
+      <!-- Rechter Schenkel Mitte: Frankreich -->
+      <clipPath id="svFrClip">
+        <path d="M54.3 43.8 L71.3 43.8 L65.7 59.5 L48.7 59.5 Z" />
+      </clipPath>
+      <!-- Rechter Schenkel unten: Russland -->
+      <clipPath id="svRuClip">
+        <path d="M47.5 62.8 L64.5 62.8 L58.8 76.5 L43.2 76.5 Z" />
+      </clipPath>
+
       <g id="simpleVEmblem">
-        <!-- Äußeres V mit feiner weißer Outline -->
-        <path d="M14 14 L35 14 L50 59 L65 14 L86 14 L57 85 L43 85 Z"
-              fill="#ffffff" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round" />
+        <!-- Äußerer weißer V-Rahmen -->
+        <path d="M17.5 20.5 L40.5 20.5 L50 48.5 L59.5 20.5 L82.5 20.5 L60.8 79.5 L39.2 79.5 Z"
+              fill="#ffffff" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" />
 
-        <!-- Linker Schenkel: Deutschland vorn -->
+        <!-- Linker Schenkel: Deutschland -->
         <g clip-path="url(#svLeftClip)">
-          <rect x="12" y="14" width="40" height="23" fill="#111111" />
-          <rect x="12" y="37" width="40" height="23" fill="#dd0000" />
-          <rect x="12" y="60" width="40" height="25" fill="#ffce00" />
+          <rect x="18" y="22" width="35" height="19" fill="#0b0c10" />
+          <rect x="18" y="41" width="35" height="18" fill="#dd0000" />
+          <rect x="18" y="59" width="35" height="19" fill="#ffce00" />
         </g>
 
-        <!-- Rechter Schenkel: 3 Zielflaggen übereinander (EN oben, FR Mitte, RU unten) -->
-        <g clip-path="url(#svRightClip)">
-          <!-- Oben: Englisch (UK) -->
-          <rect x="49" y="15" width="38" height="23" fill="#012169" />
-          <path d="M49 15 L87 38 M87 15 L49 38" stroke="#ffffff" stroke-width="3.6" />
-          <path d="M49 15 L87 38 M87 15 L49 38" stroke="#c8102e" stroke-width="1.6" />
-          <path d="M68 15 V38 M49 26.5 H87" stroke="#ffffff" stroke-width="5" />
-          <path d="M68 15 V38 M49 26.5 H87" stroke="#c8102e" stroke-width="2.6" />
-
-          <!-- Mitte: Französisch -->
-          <rect x="49" y="38" width="12.6" height="22" fill="#0055a4" />
-          <rect x="61.6" y="38" width="12.8" height="22" fill="#ffffff" />
-          <rect x="74.4" y="38" width="12.6" height="22" fill="#ef4135" />
-
-          <!-- Unten: Russisch -->
-          <rect x="49" y="60" width="38" height="8" fill="#ffffff" />
-          <rect x="49" y="68" width="38" height="8" fill="#0039a6" />
-          <rect x="49" y="76" width="38" height="9" fill="#d52b1e" />
-
-          <!-- Feine weiße Trennlinien zwischen den Flaggen -->
-          <line x1="49" y1="38" x2="87" y2="38" stroke="#ffffff" stroke-width="1.6" />
-          <line x1="49" y1="60" x2="87" y2="60" stroke="#ffffff" stroke-width="1.6" />
+        <!-- Rechter Schenkel oben: Großbritannien -->
+        <g clip-path="url(#svUkClip)">
+          <rect x="53" y="22" width="28" height="20" fill="#012169" />
+          <path d="M53 22 L81 42 M81 22 L53 42" stroke="#ffffff" stroke-width="3.6" />
+          <path d="M53 22 L81 42 M81 22 L53 42" stroke="#c8102e" stroke-width="1.6" />
+          <path d="M67 22 V42 M53 32 H81" stroke="#ffffff" stroke-width="5.2" />
+          <path d="M67 22 V42 M53 32 H81" stroke="#c8102e" stroke-width="2.8" />
         </g>
 
-        <!-- Feine weiße Trennlinie bis zur Spitze -->
-        <path d="M35 14 L50 59 L65 14 M50 59 L50 85"
-              fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" />
+        <!-- Rechter Schenkel Mitte: Frankreich -->
+        <g clip-path="url(#svFrClip)">
+          <rect x="47" y="43" width="8.5" height="18" fill="#1d4ed8" />
+          <rect x="55.5" y="43" width="8.5" height="18" fill="#ffffff" />
+          <rect x="64" y="43" width="9" height="18" fill="#dc2626" />
+        </g>
+
+        <!-- Rechter Schenkel unten: Russland -->
+        <g clip-path="url(#svRuClip)">
+          <rect x="42" y="62" width="25" height="5" fill="#f8fafc" />
+          <rect x="42" y="67" width="25" height="5" fill="#1d4ed8" />
+          <rect x="42" y="72" width="25" height="6" fill="#dc2626" />
+        </g>
       </g>
     </defs>
   </svg>
@@ -201,17 +206,13 @@
   <!-- ==================== 3-ZEILIGES MENÜ ==================== -->
   <header id="top-header-bar" class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-3 pt-2.5 pb-2 shrink-0 z-20 shadow-sm">
     <div class="max-w-3xl mx-auto flex flex-col gap-2">
-      <!-- Zeile 1: Links Logo + Fächer, rechts +Fach & Löschen -->
+      <!-- Zeile 1: Links kompaktes V-Logo + Fächer, rechts +Fach & Löschen -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 min-w-0 flex-1 overflow-x-auto no-scrollbar">
-          <button id="btn-go-welcome" type="button" title="Startseite anzeigen" class="px-2 py-1 rounded-xl bg-[#11183a] text-white flex items-center gap-1 shrink-0 shadow-xs">
-            <svg viewBox="0 0 100 100" width="22" height="22">
+          <button id="btn-go-welcome" type="button" title="Startseite anzeigen" class="w-8 h-8 rounded-xl bg-[#131642] text-white flex items-center justify-center shrink-0 shadow-xs">
+            <svg viewBox="0 0 100 100" width="26" height="26" aria-label="SimpleV">
               <use href="#simpleVEmblem" />
             </svg>
-            <span class="inline-flex items-baseline select-none">
-              <span class="wordmark-mini-simple">Simple</span>
-              <span class="wordmark-mini-v text-indigo-400">V</span>
-            </span>
           </button>
 
           <div id="subject-tabs" class="flex items-center gap-1.5 shrink-0 pr-1"></div>
@@ -247,12 +248,12 @@
         </button>
       </div>
 
-      <!-- Zeile 3: Links Gemeistert | Mitte Flamme | Rechts Scan -->
+      <!-- Zeile 3: Links Pokal + Zahl | Mitte Flamme | Rechts Scan -->
       <div class="grid grid-cols-3 items-center gap-1.5">
         <div class="flex items-center justify-start min-w-0">
-          <div class="px-3 py-1.5 rounded-2xl bg-gradient-to-r from-emerald-500/15 to-teal-500/15 dark:from-emerald-500/20 dark:to-teal-500/20 border border-emerald-400/40 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold flex items-center gap-1.5 truncate shadow-2xs">
+          <div title="Gemeisterte Vokabeln" class="px-3 py-1.5 rounded-2xl bg-gradient-to-r from-emerald-500/15 to-teal-500/15 dark:from-emerald-500/20 dark:to-teal-500/20 border border-emerald-400/40 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold inline-flex items-center gap-1.5 shadow-2xs">
             <i data-lucide="trophy" class="w-3.5 h-3.5 shrink-0 text-emerald-500"></i>
-            <span id="learned-counter" class="truncate">Gemeistert: 0</span>
+            <span id="learned-counter">0</span>
           </div>
         </div>
 
@@ -284,22 +285,22 @@
   <!-- MODUS-LEISTE & ZENTRIERTE RICHTUNGS-AUSWAHL -->
   <section id="mode-selector-bar" class="bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 px-3 py-2 shrink-0">
     <div class="max-w-3xl mx-auto flex flex-col items-center gap-2">
-      <div class="w-full grid grid-cols-4 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl">
-        <button type="button" data-mode="mix" class="mode-btn py-1.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition bg-indigo-600 text-white shadow-sm">
-          <i data-lucide="shuffle" class="w-3.5 h-3.5 shrink-0"></i>
-          <span class="truncate">Mix</span>
+      <div class="w-full grid grid-cols-4 gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl">
+        <button type="button" data-mode="mix" class="mode-btn py-1.5 px-1.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition bg-indigo-600 text-white shadow-sm">
+          <i data-lucide="shuffle" class="hidden sm:inline w-3.5 h-3.5 shrink-0"></i>
+          <span>Mix</span>
         </button>
-        <button type="button" data-mode="mc" class="mode-btn py-1.5 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 transition text-slate-600 dark:text-slate-300">
-          <i data-lucide="check-square" class="w-3.5 h-3.5 shrink-0"></i>
-          <span class="truncate">Auswahl</span>
+        <button type="button" data-mode="mc" class="mode-btn py-1.5 px-1.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 transition text-slate-600 dark:text-slate-300">
+          <i data-lucide="check-square" class="hidden sm:inline w-3.5 h-3.5 shrink-0"></i>
+          <span>Auswahl</span>
         </button>
-        <button type="button" data-mode="type" class="mode-btn py-1.5 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 transition text-slate-600 dark:text-slate-300">
-          <i data-lucide="keyboard" class="w-3.5 h-3.5 shrink-0"></i>
-          <span class="truncate">Tippen</span>
+        <button type="button" data-mode="type" class="mode-btn py-1.5 px-1.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 transition text-slate-600 dark:text-slate-300">
+          <i data-lucide="keyboard" class="hidden sm:inline w-3.5 h-3.5 shrink-0"></i>
+          <span>Tippen</span>
         </button>
-        <button type="button" data-mode="speak" class="mode-btn py-1.5 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 transition text-slate-600 dark:text-slate-300">
-          <i data-lucide="mic" class="w-3.5 h-3.5 shrink-0"></i>
-          <span class="truncate">Sprechen</span>
+        <button type="button" data-mode="speak" class="mode-btn py-1.5 px-1.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 transition text-slate-600 dark:text-slate-300">
+          <i data-lucide="mic" class="hidden sm:inline w-3.5 h-3.5 shrink-0"></i>
+          <span>Sprechen</span>
         </button>
       </div>
 
@@ -322,8 +323,8 @@
 
     <!-- STARTKARTE IM HAUPTBEREICH (Menü bleibt sichtbar!) -->
     <section id="welcome-card" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 flex-1 flex flex-col items-center justify-center text-center gap-5 animate-pop">
-      <div class="w-24 h-24 rounded-3xl bg-[#11183a] border border-slate-200/15 shadow-xl flex items-center justify-center">
-        <svg viewBox="0 0 100 100" width="80" height="80" aria-label="SimpleV Logo">
+      <div class="w-28 h-28 rounded-[26px] bg-[#131642] border border-slate-200/15 shadow-xl flex items-center justify-center">
+        <svg viewBox="0 0 100 100" width="96" height="96" aria-label="SimpleV Logo">
           <use href="#simpleVEmblem" />
         </svg>
       </div>
@@ -852,33 +853,36 @@
     // ==================== SIMPLEV ICON & MANIFEST FÜR STARTBILDSCHIRM ====================
     function buildSimpleVIconDataUrl(size = 192) {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}">
-        <rect width="100" height="100" rx="22" fill="#11183a"/>
+        <rect width="100" height="100" rx="22" fill="#131642"/>
         <defs>
-          <clipPath id="l"><path d="M16 16 L34 16 L49 62 L44 83 Z"/></clipPath>
-          <clipPath id="r"><path d="M66 16 L84 16 L56 83 L51 62 Z"/></clipPath>
+          <clipPath id="svLeftClip"><path d="M21.5 23.5 L38.5 23.5 L49.5 55.5 L42.5 76.5 Z"/></clipPath>
+          <clipPath id="svUkClip"><path d="M61.5 23.5 L78.5 23.5 L72.5 40.5 L55.5 40.5 Z"/></clipPath>
+          <clipPath id="svFrClip"><path d="M54.3 43.8 L71.3 43.8 L65.7 59.5 L48.7 59.5 Z"/></clipPath>
+          <clipPath id="svRuClip"><path d="M47.5 62.8 L64.5 62.8 L58.8 76.5 L43.2 76.5 Z"/></clipPath>
         </defs>
-        <path d="M14 14 L35 14 L50 59 L65 14 L86 14 L57 85 L43 85 Z" fill="#ffffff" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
-        <g clip-path="url(#l)">
-          <rect x="12" y="14" width="40" height="23" fill="#111111"/>
-          <rect x="12" y="37" width="40" height="23" fill="#dd0000"/>
-          <rect x="12" y="60" width="40" height="25" fill="#ffce00"/>
+        <path d="M17.5 20.5 L40.5 20.5 L50 48.5 L59.5 20.5 L82.5 20.5 L60.8 79.5 L39.2 79.5 Z" fill="#ffffff" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+        <g clip-path="url(#svLeftClip)">
+          <rect x="18" y="22" width="35" height="19" fill="#0b0c10"/>
+          <rect x="18" y="41" width="35" height="18" fill="#dd0000"/>
+          <rect x="18" y="59" width="35" height="19" fill="#ffce00"/>
         </g>
-        <g clip-path="url(#r)">
-          <rect x="49" y="15" width="38" height="23" fill="#012169"/>
-          <path d="M49 15 L87 38 M87 15 L49 38" stroke="#ffffff" stroke-width="3.6"/>
-          <path d="M49 15 L87 38 M87 15 L49 38" stroke="#c8102e" stroke-width="1.6"/>
-          <path d="M68 15 V38 M49 26.5 H87" stroke="#ffffff" stroke-width="5"/>
-          <path d="M68 15 V38 M49 26.5 H87" stroke="#c8102e" stroke-width="2.6"/>
-          <rect x="49" y="38" width="12.6" height="22" fill="#0055a4"/>
-          <rect x="61.6" y="38" width="12.8" height="22" fill="#ffffff"/>
-          <rect x="74.4" y="38" width="12.6" height="22" fill="#ef4135"/>
-          <rect x="49" y="60" width="38" height="8" fill="#ffffff"/>
-          <rect x="49" y="68" width="38" height="8" fill="#0039a6"/>
-          <rect x="49" y="76" width="38" height="9" fill="#d52b1e"/>
-          <line x1="49" y1="38" x2="87" y2="38" stroke="#ffffff" stroke-width="1.6"/>
-          <line x1="49" y1="60" x2="87" y2="60" stroke="#ffffff" stroke-width="1.6"/>
+        <g clip-path="url(#svUkClip)">
+          <rect x="53" y="22" width="28" height="20" fill="#012169"/>
+          <path d="M53 22 L81 42 M81 22 L53 42" stroke="#ffffff" stroke-width="3.6"/>
+          <path d="M53 22 L81 42 M81 22 L53 42" stroke="#c8102e" stroke-width="1.6"/>
+          <path d="M67 22 V42 M53 32 H81" stroke="#ffffff" stroke-width="5.2"/>
+          <path d="M67 22 V42 M53 32 H81" stroke="#c8102e" stroke-width="2.8"/>
         </g>
-        <path d="M35 14 L50 59 L65 14 M50 59 L50 85" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+        <g clip-path="url(#svFrClip)">
+          <rect x="47" y="43" width="8.5" height="18" fill="#1d4ed8"/>
+          <rect x="55.5" y="43" width="8.5" height="18" fill="#ffffff"/>
+          <rect x="64" y="43" width="9" height="18" fill="#dc2626"/>
+        </g>
+        <g clip-path="url(#svRuClip)">
+          <rect x="42" y="62" width="25" height="5" fill="#f8fafc"/>
+          <rect x="42" y="67" width="25" height="5" fill="#1d4ed8"/>
+          <rect x="42" y="72" width="25" height="6" fill="#dc2626"/>
+        </g>
       </svg>`;
       return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     }
@@ -943,43 +947,55 @@
         const now = ctx.currentTime;
 
         if (kind === 'click') {
+          // Moderner, weicher Holz-/Glas-Tap
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(540, now);
-          gain.gain.setValueAtTime(0.045, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(620, now);
+          osc.frequency.exponentialRampToValueAtTime(340, now + 0.032);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.035);
           osc.connect(gain);
           gain.connect(ctx.destination);
           osc.start(now);
-          osc.stop(now + 0.045);
+          osc.stop(now + 0.04);
         } else if (kind === 'bing') {
-          [660, 990].forEach((freq, idx) => {
+          // Moderner, warmer Dur-Chime mit sanftem Ausklang
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
             osc.type = 'sine';
-            const start = now + idx * 0.075;
+            const start = now + idx * 0.055;
             osc.frequency.setValueAtTime(freq, start);
-            gain.gain.setValueAtTime(0.11, start);
-            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(idx === 3 ? 0.09 : 0.065, start + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.36);
             osc.connect(gain);
             gain.connect(ctx.destination);
             osc.start(start);
-            osc.stop(start + 0.24);
+            osc.stop(start + 0.38);
           });
         } else if (kind === 'duedum') {
-          [250, 185].forEach((freq, idx) => {
+          // Moderner, gedämpfter Abwärts-Impuls (kein schrilles Sägezahn-Geräusch)
+          const notes = [329.63, 246.94];
+          notes.forEach((freq, idx) => {
             const osc = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
             const gain = ctx.createGain();
-            osc.type = 'sawtooth';
-            const start = now + idx * 0.11;
+            osc.type = 'triangle';
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(520, now);
+            const start = now + idx * 0.12;
             osc.frequency.setValueAtTime(freq, start);
-            gain.gain.setValueAtTime(0.075, start);
-            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
-            osc.connect(gain);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.92, start + 0.22);
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.09, start + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.26);
+            osc.connect(filter);
+            filter.connect(gain);
             gain.connect(ctx.destination);
             osc.start(start);
-            osc.stop(start + 0.24);
+            osc.stop(start + 0.28);
           });
         }
       } catch (e) {}
@@ -1384,7 +1400,7 @@
       const quizStreakBadge = document.getElementById('quiz-streak-badge');
       const quizFlameIcon = document.getElementById('quiz-streak-flame-icon');
 
-      if (masteredEl) masteredEl.textContent = `Gemeistert: ${mastered}`;
+      if (masteredEl) masteredEl.textContent = String(mastered);
       if (streakEl) streakEl.textContent = String(streak);
       if (quizStreakEl) quizStreakEl.textContent = String(streak);
 
@@ -1617,6 +1633,7 @@
         `;
         btn.addEventListener('click', () => {
           if (isCardAnswered) return;
+          playSoundEffect('click');
           selectedMcOption = optText;
           document.querySelectorAll('.mc-option-btn').forEach(b => {
             b.className = 'mc-option-btn w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/70 text-left flex items-center gap-3 transition';
@@ -1972,6 +1989,8 @@
         return;
       }
 
+      playSoundEffect('click');
+
       const isF2D = currentDirection === 'f2d';
       const solution = isF2D ? currentCard.german : currentCard.foreign;
 
@@ -2006,6 +2025,7 @@
         loadNextCard();
         return;
       }
+      playSoundEffect('click');
       finalizeCardAnswer(false, '', 'Übersprungen');
     }
 
@@ -2383,12 +2403,6 @@
 
     // ==================== EVENT-LISTENER & START ====================
     function bindAllEvents() {
-      document.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('button')) {
-          playSoundEffect('click');
-        }
-      }, { passive: true });
-
       // Startkarte Play -> Quiz startet, Menüleiste blendet aus (nur Flamme bleibt)
       document.getElementById('btn-welcome-play')?.addEventListener('click', () => {
         setQuizActiveState(true);
@@ -2486,9 +2500,9 @@
         btn.addEventListener('click', () => {
           currentMode = btn.getAttribute('data-mode') || 'mix';
           document.querySelectorAll('.mode-btn').forEach(b => {
-            b.className = 'mode-btn py-1.5 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 transition text-slate-600 dark:text-slate-300';
+            b.className = 'mode-btn py-1.5 px-1.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 transition text-slate-600 dark:text-slate-300';
           });
-          btn.className = 'mode-btn py-1.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition bg-indigo-600 text-white shadow-sm';
+          btn.className = 'mode-btn py-1.5 px-1.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition bg-indigo-600 text-white shadow-sm';
           if (isQuizStarted) loadNextCard();
         });
       });
