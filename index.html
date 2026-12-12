@@ -160,17 +160,15 @@
   </style>
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans flex flex-col select-none">
-  <!-- OBERE LEISTE: Zeile 1 (Logo + Fach-Dropdown + optionales Lektionen-Dropdown + rechts +Lektion) | Zeile 2 (links Mond/Sonne, Mitte Liste, rechts Vollbild) -->
+  <!-- OBERE LEISTE -->
   <header id="top-header-bar" class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-3 pt-2.5 pb-2 shrink-0 z-20 shadow-sm">
     <div class="max-w-3xl mx-auto flex flex-col gap-2">
-      <!-- Zeile 1 -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0 flex-1">
           <button id="btn-go-home" type="button" title="Startansicht" class="w-9 h-9 rounded-2xl overflow-hidden shrink-0 shadow-sm border border-slate-200 dark:border-slate-700 bg-[#131642] flex items-center justify-center">
             <img id="header-logo-img" alt="SimpleV Logo" class="w-full h-full object-cover" />
           </button>
 
-          <!-- Fach-Dropdown -->
           <div class="relative min-w-0">
             <button id="btn-subject-dropdown" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-extrabold flex items-center gap-1.5 max-w-[175px] sm:max-w-[220px] transition">
               <span id="active-subject-label" class="truncate">🇫🇷 Französisch</span>
@@ -188,7 +186,6 @@
             </div>
           </div>
 
-          <!-- Lektionen-Dropdown (erscheint erst, wenn im Fach mindestens eine Lektion existiert) -->
           <div id="unit-dropdown-wrapper" class="hidden relative min-w-0">
             <button id="btn-unit-dropdown" type="button" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200 dark:border-indigo-800 text-indigo-800 dark:text-indigo-200 text-xs font-bold flex items-center gap-1 max-w-[130px] sm:max-w-[165px] transition">
               <span id="active-unit-label" class="truncate">Alle Lektionen</span>
@@ -201,7 +198,6 @@
           </div>
         </div>
 
-        <!-- Rechts: + Lektion & + Scan -->
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="btn-add-unit" type="button" title="Neue Lektion anlegen" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
             <i data-lucide="plus" class="w-4 h-4"></i>
@@ -213,7 +209,6 @@
         </div>
       </div>
 
-      <!-- Zeile 2: Links Mond/Sonne | Mitte Liste | Rechts Vollbild -->
       <div class="grid grid-cols-3 items-center gap-2 pt-0.5">
         <div class="flex items-center justify-start">
           <button id="btn-toggle-dark" type="button" title="Hell / Dunkel" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
@@ -283,7 +278,6 @@
 
   <!-- HAUPTBEREICH -->
   <main id="app-main" class="flex-1 overflow-y-auto px-3 py-3 flex flex-col justify-between max-w-3xl w-full mx-auto gap-2.5">
-    <!-- START-BILDSCHIRM -->
     <div id="start-screen-card" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 flex-1 flex flex-col items-center justify-center text-center gap-4">
       <div class="w-24 h-24 rounded-3xl overflow-hidden shadow-lg border border-slate-200 dark:border-slate-700 bg-[#131642] flex items-center justify-center">
         <img id="welcome-logo-img" alt="SimpleV Logo" class="w-full h-full object-cover" />
@@ -298,9 +292,7 @@
       </button>
     </div>
 
-    <!-- LERNKARTE -->
     <div id="study-card" class="hidden bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 flex-1 flex flex-col justify-between gap-3">
-      <!-- Kompakte Lern-Kopfzeile: Flamme oben in der Mitte, Menü-Button rechts -->
       <div id="active-quiz-topbar" class="hidden grid grid-cols-3 items-center gap-2">
         <div></div>
         <div class="flex items-center justify-center">
@@ -316,7 +308,6 @@
         </div>
       </div>
 
-      <!-- Karten-Metadaten (Richtung, Fortschritt 0/5, Inline-Bearbeiten) -->
       <div id="card-meta-row" class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 flex-wrap">
           <span id="card-direction-badge" class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
@@ -356,10 +347,8 @@
         <p id="prompt-subhint" class="text-xs text-slate-400 dark:text-slate-500 hidden"></p>
       </div>
 
-      <!-- 1. MULTIPLE CHOICE -->
       <div id="area-mc" class="grid grid-cols-1 gap-2"></div>
 
-      <!-- 2. EINTIPPEN -->
       <div id="area-type" class="hidden flex flex-col gap-2">
         <div class="relative">
           <input id="type-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Übersetzung eintippen..." class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 focus:border-indigo-600 dark:focus:border-indigo-500 outline-none text-base font-semibold text-slate-900 dark:text-white transition" />
@@ -376,7 +365,6 @@
         </div>
       </div>
 
-      <!-- 3. SPRECHEN -->
       <div id="area-speak" class="hidden flex flex-col items-center gap-3 py-2">
         <button id="btn-mic-record" type="button" aria-pressed="false" title="Aufnahme starten" class="w-16 h-16 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-lg transition transform active:scale-95">
           <i id="mic-record-icon" data-lucide="mic" class="w-7 h-7"></i>
@@ -388,7 +376,6 @@
       </div>
     </div>
 
-    <!-- UNTERE AKTIONSLEISTE -->
     <div id="bottom-action-bar" class="hidden bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-3 shrink-0 flex flex-col gap-2">
       <div id="feedback-banner" class="flex items-center justify-between gap-2 px-1">
         <div class="flex flex-col">
@@ -510,7 +497,6 @@
           </label>
         </div>
 
-        <!-- Animierter Ladekreis + Fortschrittsbalken -->
         <div id="scan-progress-box" class="hidden bg-white/95 dark:bg-slate-900/95 p-3 rounded-2xl border border-indigo-200 dark:border-indigo-800 flex flex-col gap-2">
           <div class="flex items-center gap-2.5">
             <div class="w-5 h-5 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin shrink-0"></div>
@@ -722,7 +708,7 @@
     </div>
   </div>
 
-  <!-- FEIER-OVERLAY: VOKABEL GEMEISTERT (BLEIBT BIS ZUM KLICK AUF OKAY) -->
+  <!-- FEIER-OVERLAY: VOKABEL GEMEISTERT -->
   <div id="vocab-mastered-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border-2 border-emerald-400 dark:border-emerald-600 rounded-3xl max-w-xs w-full p-6 shadow-2xl text-center flex flex-col items-center gap-3 animate-pop">
       <div class="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
@@ -749,13 +735,13 @@
   <div id="toast-banner" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl max-w-[90vw] truncate"></div>
 
   <script>
-    // ==================== KONSTANTEN & STARTER-DATEN ====================
     const STORAGE_KEY = 'simplev_state_v3';
     const BACKUP_DB_NAME = 'SimpleVBackupDB';
     const BACKUP_STORE_NAME = 'state';
     const MASTERY_TARGET = 5;
     const TRASH_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
     const STREAK_MILESTONES = [5, 10, 20, 30, 50, 75, 100];
+    const GEMINI_SCAN_MODEL = 'gemini-3.5-flash-lite';
 
     const STARTER_DECKS = {
       fr: [
@@ -826,7 +812,6 @@
       ['я', 'ч', 'с', 'м', 'и', 'т', 'ь', 'б', 'ю', 'ё']
     ];
 
-    // ==================== ZUSTAND (IN-MEMORY + PERSISTENZ) ====================
     let state = {
       subjects: [],
       activeSubjectId: 'fr',
@@ -857,7 +842,6 @@
     let activeScanAbortController = null;
     let scanWatchdogTimer = null;
 
-    // ==================== LOGO & HOMESCREEN-ICON ====================
     function drawSimpleVLogoOnCanvas(size = 512) {
       const canvas = document.createElement('canvas');
       canvas.width = size;
@@ -1037,7 +1021,6 @@
       }
     }
 
-    // ==================== HILFSFUNKTIONEN ====================
     function createCard(foreign, german, unit = '') {
       return {
         id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
@@ -1163,7 +1146,6 @@
       document.getElementById('modal-confirm').classList.remove('hidden');
     }
 
-    // ==================== PERSISTENZ (LOCALSTORAGE + INDEXEDDB) ====================
     function openBackupDb() {
       return new Promise((resolve, reject) => {
         if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
@@ -1285,7 +1267,6 @@
       saveState();
     }
 
-    // ==================== DARK MODE & VOLLBILD ====================
     function applyDarkModeUI() {
       document.documentElement.classList.toggle('dark', state.darkMode);
       const icon = document.getElementById('dark-icon');
@@ -1339,7 +1320,6 @@
       }
     }
 
-    // ==================== FÄCHER & LEKTIONEN DROPDOWNS ====================
     function renderSubjectTabs() {
       const active = getActiveSubject();
       const label = document.getElementById('active-subject-label');
@@ -1565,8 +1545,6 @@
       }
     }
 
-    // ==================== STARTBILDSCHIRM & QUIZ-LOGIK ====================
-    // Prüft beim Verlassen über das Menü, ob nach "Weiter" eine noch unbeantwortete Frage vorliegt
     function requestLeaveQuizToMenu() {
       if (quizStarted && currentCard && !isAnswered && (state.streak || 0) > 0) {
         openConfirmModal(
@@ -2305,7 +2283,7 @@
 
         setScanProgress('2/4 Sende Bild in Originalgröße an KI...', 35, true, false);
         const subj = getActiveSubject();
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_SCAN_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
         const body = {
           contents: [{
             parts: [
@@ -2424,7 +2402,6 @@
       showToast(`${mergedCount} Dublette(n) zusammengeführt`);
     }
 
-    // ==================== VOKABELLISTE, PAPIERKORB & EXPORT ====================
     function renderVocabList() {
       const subj = getActiveSubject();
       const container = document.getElementById('vocab-list-container');
@@ -2580,7 +2557,6 @@
       URL.revokeObjectURL(url);
     }
 
-    // ==================== EVENT-BINDINGS ====================
     function bindEvents() {
       document.addEventListener('click', (e) => {
         if (!e.target.closest('#btn-subject-dropdown') && !e.target.closest('#subject-dropdown-menu')) {
@@ -3000,7 +2976,6 @@
       });
     }
 
-    // ==================== INITIALISIERUNG ====================
     window.addEventListener('DOMContentLoaded', async () => {
       applyAppIconAndManifest();
       await loadState();
