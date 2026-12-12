@@ -854,6 +854,8 @@
     let wasFullscreenBeforeScan = false;
     let activeRecognition = null;
     let isMicListening = false;
+    let activeScanAbortController = null;
+    let scanWatchdogTimer = null;
 
     // ==================== LOGO & HOMESCREEN-ICON ====================
     function drawSimpleVLogoOnCanvas(size = 512) {
@@ -1151,7 +1153,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.add('hidden'), 2400);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 5000);
     }
 
     function openConfirmModal(title, text, onOk) {
@@ -1226,6 +1228,11 @@
           }))
         : [buildPresetSubject('fr'), buildPresetSubject('en'), buildPresetSubject('ru')];
 
+      const resolvedApiKey =
+        (typeof parsed.geminiApiKey === 'string' && parsed.geminiApiKey.trim()) ||
+        (typeof state?.geminiApiKey === 'string' && state.geminiApiKey.trim()) ||
+        '';
+
       return {
         subjects,
         activeSubjectId: subjects.some((s) => s.id === parsed.activeSubjectId) ? parsed.activeSubjectId : subjects[0].id,
@@ -1235,7 +1242,7 @@
         darkMode: Boolean(parsed.darkMode),
         streak: Number(parsed.streak) || 0,
         bestStreak: Number(parsed.bestStreak) || 0,
-        geminiApiKey: parsed.geminiApiKey || '',
+        geminiApiKey: resolvedApiKey,
         trash: Array.isArray(parsed.trash) ? parsed.trash : []
       };
     }
@@ -1559,6 +1566,24 @@
     }
 
     // ==================== STARTBILDSCHIRM & QUIZ-LOGIK ====================
+    // Prüft beim Verlassen über das Menü, ob nach "Weiter" eine noch unbeantwortete Frage vorliegt
+    function requestLeaveQuizToMenu() {
+      if (quizStarted && currentCard && !isAnswered && (state.streak || 0) > 0) {
+        openConfirmModal(
+          'Streak geht verloren?',
+          `Wenn du diese noch unbeantwortete Frage verlässt, geht dein aktueller Streak (${state.streak}) verloren. Trotzdem zurück zum Menü?`,
+          () => {
+            state.streak = 0;
+            saveState();
+            updateHeaderStats();
+            showWelcomeScreen();
+          }
+        );
+        return;
+      }
+      showWelcomeScreen();
+    }
+
     function showWelcomeScreen() {
       stopSpeechRecognition(true);
       quizStarted = false;
@@ -2071,20 +2096,31 @@
       const lines = String(rawText)
         .split(/\r?\n/)
         .map((l) => l.trim())
-        .filter(Boolean);
+        .filter((l) => Boolean(l) && !/^```/.test(l));
 
       const pairs = [];
       for (const line of lines) {
-        const match = line.match(/^(.+?)\s*(?:=|;|->|\t|\s+-\s+)\s*(.+)$/);
+        const cleanedLine = line.replace(/^[-*•\d.)]+\s*/, '').trim();
+        const match = cleanedLine.match(/^(.+?)\s*(?:=|;|->|\t|\s+[-–—:]\s+|\s+\/\s+)\s*(.+)$/);
         if (match && match[1].trim() && match[2].trim()) {
-          pairs.push({ foreign: match[1].trim(), german: match[2].trim(), unit: '' });
+          pairs.push({
+            foreign: match[1].replace(/^["“'«]+|["”'»]+$/g, '').trim(),
+            german: match[2].replace(/^["“'«]+|["”'»]+$/g, '').trim(),
+            unit: ''
+          });
         }
       }
       return pairs;
     }
 
-    function openReviewModal(pairs) {
+    function openReviewModal(pairs, rawFallbackText = '') {
       if (!Array.isArray(pairs) || !pairs.length) {
+        if (rawFallbackText && rawFallbackText.trim()) {
+          document.getElementById('bulk-paste-textarea').value = rawFallbackText.trim();
+          document.getElementById('modal-scan').classList.remove('hidden');
+          showToast('Text erkannt – bitte Zeilen kurz prüfen');
+          return;
+        }
         showToast('Keine gültigen Wortpaare erkannt');
         return;
       }
@@ -2186,41 +2222,95 @@
       else showWelcomeScreen();
     }
 
-    function setScanProgress(text, pct, show = true) {
+    function setScanProgress(text, pct, show = true, isError = false) {
       const box = document.getElementById('scan-progress-box');
       const status = document.getElementById('scan-status');
       const bar = document.getElementById('scan-progress-bar');
+      const spinner = box ? box.querySelector('.animate-spin') : null;
       if (!box || !status || !bar) return;
       box.classList.toggle('hidden', !show);
       status.textContent = text;
+      status.className = isError
+        ? 'text-xs font-bold text-rose-700 dark:text-rose-300'
+        : 'text-xs font-bold text-indigo-800 dark:text-indigo-200';
+      bar.className = isError
+        ? 'h-full bg-rose-600 rounded-full transition-all duration-300'
+        : 'h-full bg-indigo-600 rounded-full transition-all duration-300';
+      if (spinner) {
+        spinner.classList.toggle('hidden', isError || pct >= 100);
+      }
       bar.style.width = `${Math.max(5, Math.min(100, pct))}%`;
+    }
+
+    function clearScanWatchdog() {
+      if (scanWatchdogTimer) {
+        clearInterval(scanWatchdogTimer);
+        clearTimeout(scanWatchdogTimer);
+        scanWatchdogTimer = null;
+      }
+    }
+
+    function readImageOriginalForScan(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Datei konnte nicht gelesen werden'));
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          const base64 = dataUrl.split(',')[1] || '';
+          if (!base64) {
+            reject(new Error('Bilddaten sind leer'));
+            return;
+          }
+          resolve({
+            mimeType: file.type || 'image/jpeg',
+            base64
+          });
+        };
+        reader.readAsDataURL(file);
+      });
     }
 
     async function handleImageScan(file) {
       if (!file) return;
-      if (!state.geminiApiKey) {
+      const apiKey = (state.geminiApiKey || document.getElementById('gemini-api-key-input')?.value || '').trim();
+      if (!apiKey) {
         document.getElementById('api-key-box').classList.remove('hidden');
         showToast('Bitte zuerst den Gemini API-Key speichern');
         return;
       }
+      state.geminiApiKey = apiKey;
+      saveState();
 
-      setScanProgress('Bild wird vorbereitet...', 20, true);
+      if (activeScanAbortController) {
+        try { activeScanAbortController.abort(); } catch (e) {}
+      }
+      clearScanWatchdog();
+
+      const controller = new AbortController();
+      activeScanAbortController = controller;
+      const startTime = Date.now();
+
+      setScanProgress('1/4 Bild wird in Originalgröße eingelesen...', 15, true, false);
+
+      scanWatchdogTimer = setInterval(() => {
+        if (activeScanAbortController !== controller) return;
+        const elapsedSec = Math.floor((Date.now() - startTime) / 1000);
+        const dynamicPct = Math.min(88, 35 + elapsedSec * 4);
+        setScanProgress(`2/4 Warte auf Gemini-Antwort (${elapsedSec}s)...`, dynamicPct, true, false);
+      }, 1500);
+
       try {
-        const base64 = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result).split(',')[1]);
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
+        const prepared = await readImageOriginalForScan(file);
+        if (activeScanAbortController !== controller) return;
 
-        setScanProgress('KI liest Einträge aus...', 60, true);
+        setScanProgress('2/4 Sende Bild in Originalgröße an KI...', 35, true, false);
         const subj = getActiveSubject();
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
         const body = {
           contents: [{
             parts: [
-              { text: `Extrahiere alle Wort- oder Lernpaare aus diesem Bild für das Fach "${subj.name}". Gib nur Zeilen im Format "Vorderseite = Rückseite" aus, ohne Nummerierung.` },
-              { inlineData: { mimeType: file.type || 'image/jpeg', data: base64 } }
+              { text: `Extrahiere alle Wort- oder Lernpaare aus diesem Bild für das Fach "${subj?.name || 'Vokabeln'}". Gib jede Zeile im Format "Vorderseite = Rückseite" aus, ohne Nummerierung und ohne einleitenden Text.` },
+              { inlineData: { mimeType: prepared.mimeType, data: prepared.base64 } }
             ]
           }]
         };
@@ -2228,18 +2318,60 @@
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
+          body: JSON.stringify(body),
+          signal: controller.signal
         });
-        const data = await res.json();
-        setScanProgress('Einträge werden geprüft...', 90, true);
 
-        const rawOut = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        clearScanWatchdog();
+        setScanProgress('3/4 Antwort wird empfangen & ausgewertet...', 85, true, false);
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          const apiErrMsg = data?.error?.message || `HTTP ${res.status}`;
+          setScanProgress(`Fehler bei KI-Anfrage: ${apiErrMsg}`, 100, true, true);
+          showToast(`Scan-Fehler: ${apiErrMsg}`);
+          return;
+        }
+
+        const rawOut = (data?.candidates?.[0]?.content?.parts || [])
+          .map((p) => p?.text || '')
+          .join('\n')
+          .trim();
+
         const pairs = parsePairsFromText(rawOut);
-        setScanProgress('Fertig', 100, false);
-        openReviewModal(pairs);
+        setScanProgress(
+          pairs.length > 0
+            ? `4/4 Fertig: ${pairs.length} Wortpaar(e) erkannt`
+            : '4/4 Abgeschlossen: Keine Wortpaare im Bild erkannt',
+          100,
+          true,
+          pairs.length === 0
+        );
+
+        if (pairs.length > 0) {
+          setTimeout(() => {
+            if (activeScanAbortController === controller) {
+              setScanProgress('', 0, false, false);
+              openReviewModal(pairs, rawOut);
+            }
+          }, 400);
+        } else {
+          showToast('Keine gültigen Wortpaare erkannt – bitte prüfen, ob die Striche klar sichtbar sind.');
+        }
       } catch (err) {
-        setScanProgress('Scan fehlgeschlagen', 0, false);
-        showToast('Scan fehlgeschlagen – API-Key prüfen');
+        clearScanWatchdog();
+        if (err?.name === 'AbortError') {
+          setScanProgress('Scan abgebrochen', 100, true, true);
+          return;
+        }
+        const msg = err?.message || 'Netzwerk- oder Verarbeitungsfehler';
+        setScanProgress(`Scan fehlgeschlagen: ${msg}`, 100, true, true);
+        showToast('Scan fehlgeschlagen – API-Key & Verbindung prüfen');
+      } finally {
+        if (activeScanAbortController === controller) {
+          activeScanAbortController = null;
+        }
       }
     }
 
@@ -2461,7 +2593,7 @@
       });
 
       document.getElementById('btn-go-home').addEventListener('click', showWelcomeScreen);
-      document.getElementById('btn-back-to-menu').addEventListener('click', showWelcomeScreen);
+      document.getElementById('btn-back-to-menu').addEventListener('click', requestLeaveQuizToMenu);
       document.getElementById('btn-start-quiz').addEventListener('click', startQuiz);
 
       document.getElementById('btn-subject-dropdown').addEventListener('click', () => {
