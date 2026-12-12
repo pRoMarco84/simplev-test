@@ -558,8 +558,8 @@
           <select id="review-bulk-unit" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold"></select>
         </label>
         <div class="flex items-center gap-1.5">
-          <button id="btn-review-check-all" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold">Alle ✓</button>
-          <button id="btn-review-uncheck-all" type="button" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold">Keine</button>
+          <button id="btn-review-check-all" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold">Alle Ja ✓</button>
+          <button id="btn-review-uncheck-all" type="button" class="px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-xs font-bold">Alle Nein ✕</button>
         </div>
       </div>
 
@@ -568,7 +568,7 @@
       <div class="flex items-center justify-end gap-2 pt-1">
         <button type="button" data-close-modal="modal-review" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Abbrechen</button>
         <button id="btn-commit-review" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm">
-          Liste übernehmen
+          Liste und hinzufügen
         </button>
       </div>
     </div>
@@ -2108,16 +2108,23 @@
       populateUnitSelect(document.getElementById('review-bulk-unit'), defaultUnit);
 
       reviewDraftItems = pairs.map((p) => {
-        const matchCard = subj?.cards.find(
-          (c) => normalizeText(c.foreign) === normalizeText(p.foreign) && normalizeText(c.german) === normalizeText(p.german)
+        const normF = normalizeText(p.foreign);
+        const normG = normalizeText(p.german);
+        const exactOrPairMatch = subj?.cards.find(
+          (c) =>
+            (normalizeText(c.foreign) === normF && normalizeText(c.german) === normG) ||
+            (normF && normalizeText(c.foreign) === normF) ||
+            (normG && normalizeText(c.german) === normG)
         );
+
         return {
           foreign: p.foreign,
           german: p.german,
           unit: p.unit || defaultUnit,
-          checked: true,
-          action: matchCard ? 'merge' : 'add',
-          matchCard: matchCard || null
+          checked: exactOrPairMatch ? false : true,
+          action: exactOrPairMatch ? 'merge' : 'add',
+          matchCard: exactOrPairMatch || null,
+          isEditing: false
         };
       });
 
@@ -2132,37 +2139,182 @@
       if (!listEl) return;
       listEl.innerHTML = '';
 
-      const selectedCount = reviewDraftItems.filter((i) => i.checked && i.action !== 'skip').length;
-      if (summaryEl) summaryEl.textContent = `${selectedCount} von ${reviewDraftItems.length} Einträgen ausgewählt`;
+      const activeItems = reviewDraftItems.filter((i) => i.checked && i.action !== 'skip');
+      const mergeCount = activeItems.filter((i) => i.action === 'merge').length;
+      const addCount = activeItems.length - mergeCount;
 
-      reviewDraftItems.forEach((item) => {
+      if (summaryEl) {
+        summaryEl.textContent = `${activeItems.length} von ${reviewDraftItems.length} freigegeben (${addCount} neu, ${mergeCount} zusammenführen)`;
+      }
+
+      reviewDraftItems.forEach((item, idx) => {
+        const isAccepted = Boolean(item.checked) && item.action !== 'skip';
+        const hasDuplicate = Boolean(item.matchCard);
+
         const row = document.createElement('div');
-        row.className = 'p-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 flex flex-wrap items-center gap-2 text-xs';
+        row.className = `p-3 rounded-2xl border flex flex-col gap-2 text-xs transition ${
+          hasDuplicate
+            ? 'border-amber-300 dark:border-amber-700 bg-amber-50/60 dark:bg-amber-950/25'
+            : isAccepted
+              ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20'
+              : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 opacity-75'
+        }`;
 
-        const chk = document.createElement('input');
-        chk.type = 'checkbox';
-        chk.checked = Boolean(item.checked);
-        chk.className = 'rounded text-indigo-600';
-        chk.addEventListener('change', () => {
-          item.checked = chk.checked;
+        const topRow = document.createElement('div');
+        topRow.className = 'flex items-center justify-between gap-2';
+
+        const decisionGroup = document.createElement('div');
+        decisionGroup.className = 'flex items-center gap-1.5 flex-wrap';
+
+        const yesBtn = document.createElement('button');
+        yesBtn.type = 'button';
+        yesBtn.className = `px-2.5 py-1 rounded-xl font-bold flex items-center gap-1 transition ${
+          isAccepted
+            ? 'bg-emerald-600 text-white shadow-2xs'
+            : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+        }`;
+        yesBtn.innerHTML = `<span>${hasDuplicate ? 'Ja, zusammenführen ✓' : 'Ja, übernehmen ✓'}</span>`;
+        yesBtn.addEventListener('click', () => {
+          item.checked = true;
+          item.action = hasDuplicate ? 'merge' : 'add';
           renderReviewItems();
         });
 
-        const fInput = document.createElement('input');
-        fInput.type = 'text';
-        fInput.value = item.foreign;
-        fInput.className = 'flex-1 min-w-[110px] px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-semibold';
-        fInput.addEventListener('input', (e) => { item.foreign = e.target.value; });
+        const noBtn = document.createElement('button');
+        noBtn.type = 'button';
+        noBtn.className = `px-2.5 py-1 rounded-xl font-bold flex items-center gap-1 transition ${
+          !isAccepted
+            ? 'bg-rose-600 text-white shadow-2xs'
+            : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+        }`;
+        noBtn.innerHTML = `<span>Nein ✕</span>`;
+        noBtn.addEventListener('click', () => {
+          item.checked = false;
+          item.action = 'skip';
+          renderReviewItems();
+        });
 
-        const gInput = document.createElement('input');
-        gInput.type = 'text';
-        gInput.value = item.german;
-        gInput.className = 'flex-1 min-w-[110px] px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-semibold';
-        gInput.addEventListener('input', (e) => { item.german = e.target.value; });
+        decisionGroup.appendChild(yesBtn);
+        decisionGroup.appendChild(noBtn);
 
-        row.appendChild(chk);
-        row.appendChild(fInput);
-        row.appendChild(gInput);
+        const rightTools = document.createElement('div');
+        rightTools.className = 'flex items-center gap-1.5';
+
+        const editToggleBtn = document.createElement('button');
+        editToggleBtn.type = 'button';
+        editToggleBtn.className = `px-2.5 py-1 rounded-xl font-bold border transition ${
+          item.isEditing
+            ? 'bg-indigo-600 text-white border-indigo-600'
+            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400'
+        }`;
+        editToggleBtn.textContent = item.isEditing ? 'Fertig' : 'Bearbeiten';
+        editToggleBtn.addEventListener('click', () => {
+          item.isEditing = !item.isEditing;
+          renderReviewItems();
+        });
+
+        rightTools.appendChild(editToggleBtn);
+        topRow.appendChild(decisionGroup);
+        topRow.appendChild(rightTools);
+        row.appendChild(topRow);
+
+        if (item.isEditing) {
+          const editGrid = document.createElement('div');
+          editGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5';
+
+          const fInput = document.createElement('input');
+          fInput.type = 'text';
+          fInput.value = item.foreign;
+          fInput.placeholder = 'Vorderseite / Fremdsprache';
+          fInput.className = 'px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-300 dark:border-indigo-700 font-semibold text-xs outline-none';
+          fInput.addEventListener('input', (e) => {
+            item.foreign = e.target.value;
+          });
+
+          const gInput = document.createElement('input');
+          gInput.type = 'text';
+          gInput.value = item.german;
+          gInput.placeholder = 'Rückseite / Deutsch';
+          gInput.className = 'px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-300 dark:border-indigo-700 font-semibold text-xs outline-none';
+          gInput.addEventListener('input', (e) => {
+            item.german = e.target.value;
+          });
+
+          editGrid.appendChild(fInput);
+          editGrid.appendChild(gInput);
+          row.appendChild(editGrid);
+        } else {
+          const pairDisplay = document.createElement('div');
+          pairDisplay.className = 'px-2.5 py-1.5 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-2';
+          pairDisplay.innerHTML = `
+            <span class="font-bold text-slate-900 dark:text-white break-words">${item.foreign}</span>
+            <span class="text-slate-400 font-bold shrink-0">=</span>
+            <span class="font-bold text-slate-900 dark:text-white break-words text-right">${item.german}</span>
+          `;
+          row.appendChild(pairDisplay);
+        }
+
+        if (hasDuplicate && item.matchCard) {
+          const dupBox = document.createElement('div');
+          dupBox.className = 'px-2.5 py-2 rounded-xl bg-amber-100/80 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 flex flex-col gap-1.5';
+
+          const dupText = document.createElement('div');
+          dupText.className = 'font-semibold leading-snug';
+          dupText.textContent = `Duplikat erkannt – bereits vorhanden: „${item.matchCard.foreign} = ${item.matchCard.german}“. Möchtest du beide zusammenführen?`;
+
+          const dupChoiceBar = document.createElement('div');
+          dupChoiceBar.className = 'flex items-center gap-1.5 flex-wrap';
+
+          const mergeChoiceBtn = document.createElement('button');
+          mergeChoiceBtn.type = 'button';
+          mergeChoiceBtn.className = `px-2.5 py-1 rounded-lg font-bold transition ${
+            isAccepted && item.action === 'merge'
+              ? 'bg-amber-600 text-white'
+              : 'bg-white dark:bg-slate-900 text-amber-800 dark:text-amber-200 border border-amber-300 dark:border-amber-700'
+          }`;
+          mergeChoiceBtn.textContent = 'Zusammenführen';
+          mergeChoiceBtn.addEventListener('click', () => {
+            item.checked = true;
+            item.action = 'merge';
+            renderReviewItems();
+          });
+
+          const addSeparateBtn = document.createElement('button');
+          addSeparateBtn.type = 'button';
+          addSeparateBtn.className = `px-2.5 py-1 rounded-lg font-bold transition ${
+            isAccepted && item.action === 'add'
+              ? 'bg-emerald-600 text-white'
+              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700'
+          }`;
+          addSeparateBtn.textContent = 'Trotzdem extra hinzufügen';
+          addSeparateBtn.addEventListener('click', () => {
+            item.checked = true;
+            item.action = 'add';
+            renderReviewItems();
+          });
+
+          const ignoreDupBtn = document.createElement('button');
+          ignoreDupBtn.type = 'button';
+          ignoreDupBtn.className = `px-2.5 py-1 rounded-lg font-bold transition ${
+            !isAccepted
+              ? 'bg-rose-600 text-white'
+              : 'bg-white dark:bg-slate-900 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-700'
+          }`;
+          ignoreDupBtn.textContent = 'Nicht übernehmen';
+          ignoreDupBtn.addEventListener('click', () => {
+            item.checked = false;
+            item.action = 'skip';
+            renderReviewItems();
+          });
+
+          dupChoiceBar.appendChild(mergeChoiceBtn);
+          dupChoiceBar.appendChild(addSeparateBtn);
+          dupChoiceBar.appendChild(ignoreDupBtn);
+          dupBox.appendChild(dupText);
+          dupBox.appendChild(dupChoiceBar);
+          row.appendChild(dupBox);
+        }
+
         listEl.appendChild(row);
       });
     }
@@ -2195,7 +2347,7 @@
       renderUnitTabs();
       updateHeaderStats();
       document.getElementById('modal-review').classList.add('hidden');
-      showToast(`${added} neu, ${merged} zusammengeführt`);
+      showToast(`${added} neu hinzugefügt, ${merged} zusammengeführt`);
       if (quizStarted) loadNextCard();
       else showWelcomeScreen();
     }
@@ -2843,12 +2995,18 @@
       });
 
       document.getElementById('btn-review-check-all').addEventListener('click', () => {
-        reviewDraftItems.forEach((i) => { i.checked = true; if (i.action === 'skip') i.action = 'add'; });
+        reviewDraftItems.forEach((i) => {
+          i.checked = true;
+          i.action = i.matchCard ? 'merge' : 'add';
+        });
         renderReviewItems();
       });
 
       document.getElementById('btn-review-uncheck-all').addEventListener('click', () => {
-        reviewDraftItems.forEach((i) => { i.checked = false; });
+        reviewDraftItems.forEach((i) => {
+          i.checked = false;
+          i.action = 'skip';
+        });
         renderReviewItems();
       });
 
