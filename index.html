@@ -148,57 +148,62 @@
   <!-- Wiederverwendbares SimpleV Flaggen-Emblem exakt nach Vorlage -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
-      <!-- Linker Schenkel: Deutschland (Schwarz-Rot-Gold bis in die untere Spitze) -->
+      <!-- Sauber konstruiertes V mit gleichmäßig dünner weißer Umrandung, feinen Abrundungen und klaren Trennstegen -->
+      <!-- Linker Schenkel: Deutschland (Schwarz-Rot-Gold) -->
       <clipPath id="svLeftClip">
-        <path d="M21.5 23.5 L38.5 23.5 L49.5 55.5 L42.5 76.5 Z" />
+        <path d="M21.5 22.8 L38.5 22.8 L49.6 54.5 L43.4 72.5 Z" />
       </clipPath>
       <!-- Rechter Schenkel oben: Großbritannien (Union Jack) -->
       <clipPath id="svUkClip">
-        <path d="M61.5 23.5 L78.5 23.5 L72.5 40.5 L55.5 40.5 Z" />
+        <path d="M61.5 22.8 L78.5 22.8 L72.3 40.5 L55.3 40.5 Z" />
       </clipPath>
       <!-- Rechter Schenkel Mitte: Frankreich -->
       <clipPath id="svFrClip">
-        <path d="M54.3 43.8 L71.3 43.8 L65.7 59.5 L48.7 59.5 Z" />
+        <path d="M54.3 43.3 L71.3 43.3 L65.5 59.8 L48.5 59.8 Z" />
       </clipPath>
       <!-- Rechter Schenkel unten: Russland -->
       <clipPath id="svRuClip">
-        <path d="M47.5 62.8 L64.5 62.8 L58.8 76.5 L43.2 76.5 Z" />
+        <path d="M47.5 62.6 L64.5 62.6 L59.4 77.2 L42.4 77.2 Z" />
       </clipPath>
 
       <g id="simpleVEmblem">
-        <!-- Äußerer weißer V-Rahmen -->
-        <path d="M17.5 20.5 L40.5 20.5 L50 48.5 L59.5 20.5 L82.5 20.5 L60.8 79.5 L39.2 79.5 Z"
-              fill="#ffffff" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" />
+        <!-- Äußerer weißer V-Rahmen mit feiner Abrundung und gleichmäßiger Konturstärke -->
+        <path d="M17.2 19.8 L40.6 19.8 L50 46.8 L59.4 19.8 L82.8 19.8 L61.5 80.2 L38.5 80.2 Z"
+              fill="#ffffff" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round" />
 
         <!-- Linker Schenkel: Deutschland -->
         <g clip-path="url(#svLeftClip)">
-          <rect x="18" y="22" width="35" height="19" fill="#0b0c10" />
-          <rect x="18" y="41" width="35" height="18" fill="#dd0000" />
-          <rect x="18" y="59" width="35" height="19" fill="#ffce00" />
+          <rect x="18" y="21" width="35" height="18.5" fill="#0b0c10" />
+          <rect x="18" y="39.5" width="35" height="17.5" fill="#dd0000" />
+          <rect x="18" y="57" width="35" height="19" fill="#ffce00" />
         </g>
 
         <!-- Rechter Schenkel oben: Großbritannien -->
         <g clip-path="url(#svUkClip)">
-          <rect x="53" y="22" width="28" height="20" fill="#012169" />
-          <path d="M53 22 L81 42 M81 22 L53 42" stroke="#ffffff" stroke-width="3.6" />
-          <path d="M53 22 L81 42 M81 22 L53 42" stroke="#c8102e" stroke-width="1.6" />
-          <path d="M67 22 V42 M53 32 H81" stroke="#ffffff" stroke-width="5.2" />
-          <path d="M67 22 V42 M53 32 H81" stroke="#c8102e" stroke-width="2.8" />
+          <rect x="53" y="21" width="28" height="21" fill="#012169" />
+          <path d="M53 21 L81 42 M81 21 L53 42" stroke="#ffffff" stroke-width="3.6" />
+          <path d="M53 21 L81 42 M81 21 L53 42" stroke="#c8102e" stroke-width="1.6" />
+          <path d="M67 21 V42 M53 31.5 H81" stroke="#ffffff" stroke-width="5.2" />
+          <path d="M67 21 V42 M53 31.5 H81" stroke="#c8102e" stroke-width="2.8" />
         </g>
 
         <!-- Rechter Schenkel Mitte: Frankreich -->
         <g clip-path="url(#svFrClip)">
-          <rect x="47" y="43" width="8.5" height="18" fill="#1d4ed8" />
-          <rect x="55.5" y="43" width="8.5" height="18" fill="#ffffff" />
-          <rect x="64" y="43" width="9" height="18" fill="#dc2626" />
+          <rect x="47" y="42" width="8.5" height="19" fill="#1d4ed8" />
+          <rect x="55.5" y="42" width="8.5" height="19" fill="#ffffff" />
+          <rect x="64" y="42" width="9" height="19" fill="#dc2626" />
         </g>
 
         <!-- Rechter Schenkel unten: Russland -->
         <g clip-path="url(#svRuClip)">
-          <rect x="42" y="62" width="25" height="5" fill="#f8fafc" />
-          <rect x="42" y="67" width="25" height="5" fill="#1d4ed8" />
-          <rect x="42" y="72" width="25" height="6" fill="#dc2626" />
+          <rect x="41" y="61.5" width="26" height="5.5" fill="#f8fafc" />
+          <rect x="41" y="67" width="26" height="5.5" fill="#1d4ed8" />
+          <rect x="41" y="72.5" width="26" height="6" fill="#dc2626" />
         </g>
+
+        <!-- Gleichmäßig dünne weiße Trennlinien zwischen allen Flaggen-Segmenten -->
+        <path d="M49.6 54.5 L42.4 77.2" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" />
+        <path d="M54.5 41.9 L73.5 41.9 M47.8 61.2 L66.5 61.2" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" />
       </g>
     </defs>
   </svg>
@@ -285,22 +290,18 @@
   <!-- MODUS-LEISTE & ZENTRIERTE RICHTUNGS-AUSWAHL -->
   <section id="mode-selector-bar" class="bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 px-3 py-2 shrink-0">
     <div class="max-w-3xl mx-auto flex flex-col items-center gap-2">
-      <div class="w-full grid grid-cols-4 gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl">
-        <button type="button" data-mode="mix" class="mode-btn py-1.5 px-1.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition bg-indigo-600 text-white shadow-sm">
-          <i data-lucide="shuffle" class="hidden sm:inline w-3.5 h-3.5 shrink-0"></i>
-          <span>Mix</span>
+      <div class="w-full grid grid-cols-4 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl">
+        <button type="button" data-mode="mix" title="Mix (Shuffle)" aria-label="Mix" class="mode-btn py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center transition bg-indigo-600 text-white shadow-sm">
+          <i data-lucide="shuffle" class="w-4 h-4 shrink-0"></i>
         </button>
-        <button type="button" data-mode="mc" class="mode-btn py-1.5 px-1.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 transition text-slate-600 dark:text-slate-300">
-          <i data-lucide="check-square" class="hidden sm:inline w-3.5 h-3.5 shrink-0"></i>
-          <span>Auswahl</span>
+        <button type="button" data-mode="mc" title="Auswahl" aria-label="Auswahl" class="mode-btn py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center transition text-slate-600 dark:text-slate-300">
+          <i data-lucide="check-square" class="w-4 h-4 shrink-0"></i>
         </button>
-        <button type="button" data-mode="type" class="mode-btn py-1.5 px-1.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 transition text-slate-600 dark:text-slate-300">
-          <i data-lucide="keyboard" class="hidden sm:inline w-3.5 h-3.5 shrink-0"></i>
-          <span>Tippen</span>
+        <button type="button" data-mode="type" title="Tippen" aria-label="Tippen" class="mode-btn py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center transition text-slate-600 dark:text-slate-300">
+          <i data-lucide="keyboard" class="w-4 h-4 shrink-0"></i>
         </button>
-        <button type="button" data-mode="speak" class="mode-btn py-1.5 px-1.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 transition text-slate-600 dark:text-slate-300">
-          <i data-lucide="mic" class="hidden sm:inline w-3.5 h-3.5 shrink-0"></i>
-          <span>Sprechen</span>
+        <button type="button" data-mode="speak" title="Sprechen" aria-label="Sprechen" class="mode-btn py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center transition text-slate-600 dark:text-slate-300">
+          <i data-lucide="mic" class="w-4 h-4 shrink-0"></i>
         </button>
       </div>
 
@@ -855,34 +856,36 @@
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}">
         <rect width="100" height="100" rx="22" fill="#131642"/>
         <defs>
-          <clipPath id="svLeftClip"><path d="M21.5 23.5 L38.5 23.5 L49.5 55.5 L42.5 76.5 Z"/></clipPath>
-          <clipPath id="svUkClip"><path d="M61.5 23.5 L78.5 23.5 L72.5 40.5 L55.5 40.5 Z"/></clipPath>
-          <clipPath id="svFrClip"><path d="M54.3 43.8 L71.3 43.8 L65.7 59.5 L48.7 59.5 Z"/></clipPath>
-          <clipPath id="svRuClip"><path d="M47.5 62.8 L64.5 62.8 L58.8 76.5 L43.2 76.5 Z"/></clipPath>
+          <clipPath id="svLeftClip"><path d="M21.5 22.8 L38.5 22.8 L49.6 54.5 L43.4 72.5 Z"/></clipPath>
+          <clipPath id="svUkClip"><path d="M61.5 22.8 L78.5 22.8 L72.3 40.5 L55.3 40.5 Z"/></clipPath>
+          <clipPath id="svFrClip"><path d="M54.3 43.3 L71.3 43.3 L65.5 59.8 L48.5 59.8 Z"/></clipPath>
+          <clipPath id="svRuClip"><path d="M47.5 62.6 L64.5 62.6 L59.4 77.2 L42.4 77.2 Z"/></clipPath>
         </defs>
-        <path d="M17.5 20.5 L40.5 20.5 L50 48.5 L59.5 20.5 L82.5 20.5 L60.8 79.5 L39.2 79.5 Z" fill="#ffffff" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M17.2 19.8 L40.6 19.8 L50 46.8 L59.4 19.8 L82.8 19.8 L61.5 80.2 L38.5 80.2 Z" fill="#ffffff" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"/>
         <g clip-path="url(#svLeftClip)">
-          <rect x="18" y="22" width="35" height="19" fill="#0b0c10"/>
-          <rect x="18" y="41" width="35" height="18" fill="#dd0000"/>
-          <rect x="18" y="59" width="35" height="19" fill="#ffce00"/>
+          <rect x="18" y="21" width="35" height="18.5" fill="#0b0c10"/>
+          <rect x="18" y="39.5" width="35" height="17.5" fill="#dd0000"/>
+          <rect x="18" y="57" width="35" height="19" fill="#ffce00"/>
         </g>
         <g clip-path="url(#svUkClip)">
-          <rect x="53" y="22" width="28" height="20" fill="#012169"/>
-          <path d="M53 22 L81 42 M81 22 L53 42" stroke="#ffffff" stroke-width="3.6"/>
-          <path d="M53 22 L81 42 M81 22 L53 42" stroke="#c8102e" stroke-width="1.6"/>
-          <path d="M67 22 V42 M53 32 H81" stroke="#ffffff" stroke-width="5.2"/>
-          <path d="M67 22 V42 M53 32 H81" stroke="#c8102e" stroke-width="2.8"/>
+          <rect x="53" y="21" width="28" height="21" fill="#012169"/>
+          <path d="M53 21 L81 42 M81 21 L53 42" stroke="#ffffff" stroke-width="3.6"/>
+          <path d="M53 21 L81 42 M81 21 L53 42" stroke="#c8102e" stroke-width="1.6"/>
+          <path d="M67 21 V42 M53 31.5 H81" stroke="#ffffff" stroke-width="5.2"/>
+          <path d="M67 21 V42 M53 31.5 H81" stroke="#c8102e" stroke-width="2.8"/>
         </g>
         <g clip-path="url(#svFrClip)">
-          <rect x="47" y="43" width="8.5" height="18" fill="#1d4ed8"/>
-          <rect x="55.5" y="43" width="8.5" height="18" fill="#ffffff"/>
-          <rect x="64" y="43" width="9" height="18" fill="#dc2626"/>
+          <rect x="47" y="42" width="8.5" height="19" fill="#1d4ed8"/>
+          <rect x="55.5" y="42" width="8.5" height="19" fill="#ffffff"/>
+          <rect x="64" y="42" width="9" height="19" fill="#dc2626"/>
         </g>
         <g clip-path="url(#svRuClip)">
-          <rect x="42" y="62" width="25" height="5" fill="#f8fafc"/>
-          <rect x="42" y="67" width="25" height="5" fill="#1d4ed8"/>
-          <rect x="42" y="72" width="25" height="6" fill="#dc2626"/>
+          <rect x="41" y="61.5" width="26" height="5.5" fill="#f8fafc"/>
+          <rect x="41" y="67" width="26" height="5.5" fill="#1d4ed8"/>
+          <rect x="41" y="72.5" width="26" height="6" fill="#dc2626"/>
         </g>
+        <path d="M49.6 54.5 L42.4 77.2" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M54.5 41.9 L73.5 41.9 M47.8 61.2 L66.5 61.2" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
       </svg>`;
       return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     }
@@ -996,6 +999,42 @@
             gain.connect(ctx.destination);
             osc.start(start);
             osc.stop(start + 0.28);
+          });
+        } else if (kind === 'fanfare') {
+          // Dezente, warme Mini-Fanfare (Tü-tü-tüüü!) beim Erreichen eines Streak-Meilensteins
+          const notes = [
+            { freq: 523.25, delay: 0.00, dur: 0.12, vol: 0.055 }, // C5
+            { freq: 659.25, delay: 0.11, dur: 0.12, vol: 0.060 }, // E5
+            { freq: 783.99, delay: 0.22, dur: 0.42, vol: 0.075 }  // G5 (gehalten)
+          ];
+          notes.forEach(n => {
+            const osc = ctx.createOscillator();
+            const overtone = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
+
+            osc.type = 'triangle';
+            overtone.type = 'sine';
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(1600, now + n.delay);
+
+            const start = now + n.delay;
+            osc.frequency.setValueAtTime(n.freq, start);
+            overtone.frequency.setValueAtTime(n.freq * 2, start);
+
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(n.vol, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0008, start + n.dur + 0.06);
+
+            osc.connect(filter);
+            overtone.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(start);
+            overtone.start(start);
+            osc.stop(start + n.dur + 0.08);
+            overtone.stop(start + n.dur + 0.08);
           });
         }
       } catch (e) {}
@@ -1431,6 +1470,8 @@
       const milestones = [5, 10, 20, 30, 50, 75, 100, 150, 200];
       const isMilestone = milestones.includes(currentStreak) || (currentStreak > 100 && currentStreak % 50 === 0);
       if (!isMilestone) return;
+
+      playSoundEffect('fanfare');
 
       const activeBadge = isQuizStarted
         ? document.getElementById('quiz-streak-badge')
@@ -2500,9 +2541,9 @@
         btn.addEventListener('click', () => {
           currentMode = btn.getAttribute('data-mode') || 'mix';
           document.querySelectorAll('.mode-btn').forEach(b => {
-            b.className = 'mode-btn py-1.5 px-1.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 transition text-slate-600 dark:text-slate-300';
+            b.className = 'mode-btn py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center transition text-slate-600 dark:text-slate-300';
           });
-          btn.className = 'mode-btn py-1.5 px-1.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition bg-indigo-600 text-white shadow-sm';
+          btn.className = 'mode-btn py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center transition bg-indigo-600 text-white shadow-sm';
           if (isQuizStarted) loadNextCard();
         });
       });
