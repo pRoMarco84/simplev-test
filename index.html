@@ -160,17 +160,15 @@
   </style>
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans flex flex-col select-none">
-  <!-- OBERE LEISTE: Zeile 1 (Logo + Fach-Dropdown + optionales Lektionen-Dropdown + rechts +Lektion) | Zeile 2 (links Mond/Sonne, Mitte Liste, rechts Vollbild) -->
+  <!-- OBERE LEISTE -->
   <header id="top-header-bar" class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-3 pt-2.5 pb-2 shrink-0 z-20 shadow-sm">
     <div class="max-w-3xl mx-auto flex flex-col gap-2">
-      <!-- Zeile 1 -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0 flex-1">
           <button id="btn-go-home" type="button" title="Startansicht" class="w-9 h-9 rounded-2xl overflow-hidden shrink-0 shadow-sm border border-slate-200 dark:border-slate-700 bg-[#131642] flex items-center justify-center">
             <img id="header-logo-img" alt="SimpleV Logo" class="w-full h-full object-cover" />
           </button>
 
-          <!-- Fach-Dropdown -->
           <div class="relative min-w-0">
             <button id="btn-subject-dropdown" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-extrabold flex items-center gap-1.5 max-w-[175px] sm:max-w-[220px] transition">
               <span id="active-subject-label" class="truncate">🇫🇷 Französisch</span>
@@ -188,7 +186,6 @@
             </div>
           </div>
 
-          <!-- Lektionen-Dropdown (erscheint erst, wenn im Fach mindestens eine Lektion existiert) -->
           <div id="unit-dropdown-wrapper" class="hidden relative min-w-0">
             <button id="btn-unit-dropdown" type="button" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200 dark:border-indigo-800 text-indigo-800 dark:text-indigo-200 text-xs font-bold flex items-center gap-1 max-w-[130px] sm:max-w-[165px] transition">
               <span id="active-unit-label" class="truncate">Alle Lektionen</span>
@@ -201,7 +198,6 @@
           </div>
         </div>
 
-        <!-- Rechts: + Lektion & + Scan -->
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="btn-add-unit" type="button" title="Neue Lektion anlegen" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
             <i data-lucide="plus" class="w-4 h-4"></i>
@@ -213,7 +209,6 @@
         </div>
       </div>
 
-      <!-- Zeile 2: Links Mond/Sonne | Mitte Liste | Rechts Vollbild -->
       <div class="grid grid-cols-3 items-center gap-2 pt-0.5">
         <div class="flex items-center justify-start">
           <button id="btn-toggle-dark" type="button" title="Hell / Dunkel" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
@@ -256,26 +251,32 @@
       </div>
 
       <div class="flex items-center justify-between gap-2">
-        <div class="px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-1.5">
-          <i data-lucide="trophy" class="w-3.5 h-3.5 shrink-0"></i>
-          <span id="learned-counter">0</span>
+        <div class="flex-1 flex justify-start">
+          <div class="px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="trophy" class="w-3.5 h-3.5 shrink-0"></i>
+            <span id="learned-counter">0</span>
+          </div>
         </div>
 
-        <div id="streak-badge" title="Deine Lern-Serie" class="px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-100 via-orange-100 to-amber-200 dark:from-amber-950 dark:via-orange-950 dark:to-amber-900 border border-amber-400 dark:border-amber-600 text-amber-800 dark:text-amber-200 flex items-center gap-1 transition-all duration-300">
-          <i id="streak-flame-icon" data-lucide="flame" class="w-3.5 h-3.5 text-orange-500 fill-orange-500"></i>
-          <span id="streak-counter" class="text-xs font-extrabold">0</span>
+        <div class="flex-1 flex justify-center">
+          <div id="streak-badge" title="Deine Lern-Serie" class="px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-100 via-orange-100 to-amber-200 dark:from-amber-950 dark:via-orange-950 dark:to-amber-900 border border-amber-400 dark:border-amber-600 text-amber-800 dark:text-amber-200 flex items-center gap-1 transition-all duration-300">
+            <i id="streak-flame-icon" data-lucide="flame" class="w-3.5 h-3.5 text-orange-500 fill-orange-500"></i>
+            <span id="streak-counter" class="text-xs font-extrabold">0</span>
+          </div>
         </div>
 
-        <div id="direction-pills" class="inline-flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
-          <button type="button" data-dir="both" class="dir-btn px-2 py-1 rounded-lg font-bold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition">
-            ⇄
-          </button>
-          <button type="button" data-dir="f2d" id="dir-btn-f2d" class="dir-btn px-2 py-1 rounded-lg font-medium text-slate-600 dark:text-slate-300 transition">
-            🇫🇷→🇩🇪
-          </button>
-          <button type="button" data-dir="d2f" id="dir-btn-d2f" class="dir-btn px-2 py-1 rounded-lg font-medium text-slate-600 dark:text-slate-300 transition">
-            🇩🇪→🇫🇷
-          </button>
+        <div class="flex-1 flex justify-end">
+          <div id="direction-pills" class="inline-flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
+            <button type="button" data-dir="both" class="dir-btn px-2 py-1 rounded-lg font-bold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition">
+              ⇄
+            </button>
+            <button type="button" data-dir="f2d" id="dir-btn-f2d" class="dir-btn px-2 py-1 rounded-lg font-medium text-slate-600 dark:text-slate-300 transition">
+              🇫🇷→🇩🇪
+            </button>
+            <button type="button" data-dir="d2f" id="dir-btn-d2f" class="dir-btn px-2 py-1 rounded-lg font-medium text-slate-600 dark:text-slate-300 transition">
+              🇩🇪→🇫🇷
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -283,7 +284,6 @@
 
   <!-- HAUPTBEREICH -->
   <main id="app-main" class="flex-1 overflow-y-auto px-3 py-3 flex flex-col justify-between max-w-3xl w-full mx-auto gap-2.5">
-    <!-- START-BILDSCHIRM -->
     <div id="start-screen-card" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 flex-1 flex flex-col items-center justify-center text-center gap-4">
       <div class="w-24 h-24 rounded-3xl overflow-hidden shadow-lg border border-slate-200 dark:border-slate-700 bg-[#131642] flex items-center justify-center">
         <img id="welcome-logo-img" alt="SimpleV Logo" class="w-full h-full object-cover" />
@@ -298,9 +298,7 @@
       </button>
     </div>
 
-    <!-- LERNKARTE -->
     <div id="study-card" class="hidden bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 flex-1 flex flex-col justify-between gap-3">
-      <!-- Kompakte Lern-Kopfzeile: Flamme oben in der Mitte, Menü-Button rechts -->
       <div id="active-quiz-topbar" class="hidden grid grid-cols-3 items-center gap-2">
         <div></div>
         <div class="flex items-center justify-center">
@@ -316,7 +314,6 @@
         </div>
       </div>
 
-      <!-- Karten-Metadaten (Richtung, Fortschritt 0/5, Inline-Bearbeiten) -->
       <div id="card-meta-row" class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 flex-wrap">
           <span id="card-direction-badge" class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
@@ -356,10 +353,8 @@
         <p id="prompt-subhint" class="text-xs text-slate-400 dark:text-slate-500 hidden"></p>
       </div>
 
-      <!-- 1. MULTIPLE CHOICE -->
       <div id="area-mc" class="grid grid-cols-1 gap-2"></div>
 
-      <!-- 2. EINTIPPEN -->
       <div id="area-type" class="hidden flex flex-col gap-2">
         <div class="relative">
           <input id="type-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Übersetzung eintippen..." class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 focus:border-indigo-600 dark:focus:border-indigo-500 outline-none text-base font-semibold text-slate-900 dark:text-white transition" />
@@ -376,7 +371,6 @@
         </div>
       </div>
 
-      <!-- 3. SPRECHEN -->
       <div id="area-speak" class="hidden flex flex-col items-center gap-3 py-2">
         <button id="btn-mic-record" type="button" aria-pressed="false" title="Aufnahme starten" class="w-16 h-16 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-lg transition transform active:scale-95">
           <i id="mic-record-icon" data-lucide="mic" class="w-7 h-7"></i>
@@ -388,7 +382,6 @@
       </div>
     </div>
 
-    <!-- UNTERE AKTIONSLEISTE -->
     <div id="bottom-action-bar" class="hidden bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-3 shrink-0 flex flex-col gap-2">
       <div id="feedback-banner" class="flex items-center justify-between gap-2 px-1">
         <div class="flex flex-col">
@@ -510,7 +503,6 @@
           </label>
         </div>
 
-        <!-- Animierter Ladekreis + Fortschrittsbalken -->
         <div id="scan-progress-box" class="hidden bg-white/95 dark:bg-slate-900/95 p-3 rounded-2xl border border-indigo-200 dark:border-indigo-800 flex flex-col gap-2">
           <div class="flex items-center gap-2.5">
             <div class="w-5 h-5 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin shrink-0"></div>
@@ -521,33 +513,20 @@
           </div>
         </div>
 
-        <!-- DIREKTE PRÜFLISTE UNTER DEM SCAN-BEREICH -->
-        <div id="inline-review-section" class="hidden mt-1 pt-3 border-t border-indigo-200 dark:border-indigo-800 flex flex-col gap-2.5">
+        <!-- DIREKTE VORSCHAU-LISTE UNTER DEM SCAN-BEREICH -->
+        <div id="scan-inline-review-section" class="hidden mt-1 pt-3 border-t border-indigo-200/80 dark:border-indigo-800/80 flex flex-col gap-2.5">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Erkannte Einträge prüfen</h3>
-              <p id="inline-review-summary-text" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
+              <h3 class="text-xs font-extrabold text-indigo-950 dark:text-indigo-100">Erkannte Vokabeln prüfen</h3>
+              <p id="scan-inline-summary" class="text-[11px] text-indigo-700/80 dark:text-indigo-300/80"></p>
             </div>
-            <button id="btn-close-inline-review" type="button" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300">
-              Ausblenden
+            <button id="btn-expand-full-review" type="button" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-700 text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
+              Großansicht
             </button>
           </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-white/80 dark:bg-slate-900/70 p-2 rounded-xl border border-indigo-100 dark:border-indigo-800/80">
-            <label class="text-[11px] font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-              <span>Lektion:</span>
-              <select id="inline-review-bulk-unit" class="px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold"></select>
-            </label>
-            <div class="flex items-center gap-1">
-              <button id="btn-inline-review-check-all" type="button" class="px-2 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">Alle Ja ✓</button>
-              <button id="btn-inline-review-uncheck-all" type="button" class="px-2 py-1 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-[11px] font-bold">Alle Nein ✕</button>
-            </div>
-          </div>
-
-          <div id="inline-review-items-list" class="max-h-72 overflow-y-auto flex flex-col gap-2 pr-0.5"></div>
-
-          <button id="btn-inline-commit-review" type="button" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">
-            Liste und hinzufügen
+          <div id="scan-inline-items-list" class="max-h-56 overflow-y-auto flex flex-col gap-1.5 pr-0.5"></div>
+          <button id="btn-commit-inline-review" type="button" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
+            Ausgewählte Vokabeln speichern
           </button>
         </div>
       </div>
@@ -602,8 +581,8 @@
           <select id="review-bulk-unit" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold"></select>
         </label>
         <div class="flex items-center gap-1.5">
-          <button id="btn-review-check-all" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold">Alle ✓</button>
-          <button id="btn-review-uncheck-all" type="button" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold">Keine</button>
+          <button id="btn-review-check-all" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold">Alle Ja ✓</button>
+          <button id="btn-review-uncheck-all" type="button" class="px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-xs font-bold">Alle Nein ✕</button>
         </div>
       </div>
 
@@ -612,7 +591,7 @@
       <div class="flex items-center justify-end gap-2 pt-1">
         <button type="button" data-close-modal="modal-review" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Abbrechen</button>
         <button id="btn-commit-review" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm">
-          Liste übernehmen
+          Vokabelliste übernehmen & speichern
         </button>
       </div>
     </div>
@@ -752,7 +731,7 @@
     </div>
   </div>
 
-  <!-- FEIER-OVERLAY: VOKABEL GEMEISTERT (BLEIBT BIS ZUM KLICK AUF OKAY) -->
+  <!-- FEIER-OVERLAY: VOKABEL GEMEISTERT -->
   <div id="vocab-mastered-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border-2 border-emerald-400 dark:border-emerald-600 rounded-3xl max-w-xs w-full p-6 shadow-2xl text-center flex flex-col items-center gap-3 animate-pop">
       <div class="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
@@ -779,13 +758,13 @@
   <div id="toast-banner" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl max-w-[90vw] truncate"></div>
 
   <script>
-    // ==================== KONSTANTEN & STARTER-DATEN ====================
     const STORAGE_KEY = 'simplev_state_v3';
     const BACKUP_DB_NAME = 'SimpleVBackupDB';
     const BACKUP_STORE_NAME = 'state';
     const MASTERY_TARGET = 5;
     const TRASH_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
     const STREAK_MILESTONES = [5, 10, 20, 30, 50, 75, 100];
+    const GEMINI_SCAN_MODEL = 'gemini-3.5-flash-lite';
 
     const STARTER_DECKS = {
       fr: [
@@ -856,7 +835,6 @@
       ['я', 'ч', 'с', 'м', 'и', 'т', 'ь', 'б', 'ю', 'ё']
     ];
 
-    // ==================== ZUSTAND (IN-MEMORY + PERSISTENZ) ====================
     let state = {
       subjects: [],
       activeSubjectId: 'fr',
@@ -884,8 +862,9 @@
     let wasFullscreenBeforeScan = false;
     let activeRecognition = null;
     let isMicListening = false;
+    let activeScanAbortController = null;
+    let scanWatchdogTimer = null;
 
-    // ==================== LOGO & HOMESCREEN-ICON ====================
     function drawSimpleVLogoOnCanvas(size = 512) {
       const canvas = document.createElement('canvas');
       canvas.width = size;
@@ -1065,7 +1044,6 @@
       }
     }
 
-    // ==================== HILFSFUNKTIONEN ====================
     function createCard(foreign, german, unit = '') {
       return {
         id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
@@ -1106,20 +1084,23 @@
       return card.scoreF2D >= MASTERY_TARGET && card.scoreD2F >= MASTERY_TARGET;
     }
 
-    function normalizeText(str) {
+    // Entfernt Artikel, Satzzeichen und optionale Klammerzusätze für artikel-unabhängigen Vergleich
+    function stripArticlesAndPunctuation(str) {
       return (str || '')
         .toLowerCase()
+        .replace(/\([^)]*\)/g, ' ')
         .replace(/[’'`´.,\/#!$%\^&\*;:{}=\-_`~()?"¿¡!…]/g, ' ')
-        .replace(/\b(le|la|les|l|un|une|des|der|die|das|ein|eine|einen|einem|einer|the|a|an)\b/gi, ' ')
+        .replace(/\b(le|la|les|l|un|une|des|du|au|aux|der|die|das|den|dem|des|ein|eine|einen|einem|einer|eines|the|a|an|el|los|las)\b/gi, ' ')
         .replace(/\s+/g, ' ')
         .trim();
     }
 
+    function normalizeText(str) {
+      return stripArticlesAndPunctuation(str);
+    }
+
     function compactCompareText(str) {
-      return (str || '')
-        .toLowerCase()
-        .replace(/[’'`´.,\/#!$%\^&\*;:{}=\-_`~()?"¿¡!…\s-]/g, '')
-        .trim();
+      return stripArticlesAndPunctuation(str).replace(/\s+/g, '');
     }
 
     function levenshteinDistance(a, b) {
@@ -1143,6 +1124,94 @@
         }
       }
       return dp[s.length][t.length];
+    }
+
+    // Erkennt exakte, artikel-unabhängige und ähnlich klingende Dubletten zu vorhandenen Vokabeln
+    function findDuplicateMatch(foreign, german, subject) {
+      if (!subject || !Array.isArray(subject.cards) || subject.cards.length === 0) {
+        return null;
+      }
+
+      const normF = stripArticlesAndPunctuation(foreign);
+      const normG = stripArticlesAndPunctuation(german);
+      const compF = compactCompareText(foreign);
+      const compG = compactCompareText(german);
+
+      let bestMatch = null;
+      let bestScore = 0;
+
+      for (const card of subject.cards) {
+        const cardNormF = stripArticlesAndPunctuation(card.foreign);
+        const cardNormG = stripArticlesAndPunctuation(card.german);
+        const cardCompF = compactCompareText(card.foreign);
+        const cardCompG = compactCompareText(card.german);
+
+        const exactBoth =
+          (normF && cardNormF && normF === cardNormF && normG && cardNormG && normG === cardNormG) ||
+          (compF && cardCompF && compF === cardCompF && compG && cardCompG && compG === cardCompG);
+
+        if (exactBoth) {
+          return {
+            card,
+            reason: `Gleiche Vokabel (ohne Artikel: „${card.foreign} = ${card.german}“)`
+          };
+        }
+
+        const sameForeignNoArticle = Boolean(
+          (normF && cardNormF && normF === cardNormF) ||
+          (compF && cardCompF && compF === cardCompF)
+        );
+        const sameGermanNoArticle = Boolean(
+          (normG && cardNormG && normG === cardNormG) ||
+          (compG && cardCompG && compG === cardCompG)
+        );
+
+        if (sameForeignNoArticle || sameGermanNoArticle) {
+          if (bestScore < 90) {
+            bestScore = 90;
+            bestMatch = {
+              card,
+              reason: `Gleicher Wortstamm ohne Artikel („${card.foreign} = ${card.german}“)`
+            };
+          }
+          continue;
+        }
+
+        // Ähnlich klingender Vergleich (Levenshtein-Distanz + Teilwort-Nähe)
+        const distF = compF && cardCompF ? levenshteinDistance(compF, cardCompF) : 99;
+        const maxLenF = Math.max(compF.length, cardCompF.length, 1);
+        const simF = 1 - distF / maxLenF;
+        const maxAllowedDistF = maxLenF >= 8 ? 2 : maxLenF >= 4 ? 1 : 0;
+
+        const distG = compG && cardCompG ? levenshteinDistance(compG, cardCompG) : 99;
+        const maxLenG = Math.max(compG.length, cardCompG.length, 1);
+        const simG = 1 - distG / maxLenG;
+        const maxAllowedDistG = maxLenG >= 8 ? 2 : maxLenG >= 4 ? 1 : 0;
+
+        const similarForeign = compF.length >= 3 && cardCompF.length >= 3 && (distF <= maxAllowedDistF || simF >= 0.72);
+        const similarGerman = compG.length >= 3 && cardCompG.length >= 3 && (distG <= maxAllowedDistG || simG >= 0.72);
+
+        if (similarForeign && similarGerman) {
+          if (bestScore < 85) {
+            bestScore = 85;
+            bestMatch = {
+              card,
+              reason: `Klingt beidseitig ähnlich zu „${card.foreign} = ${card.german}“`
+            };
+          }
+        } else if (similarForeign || similarGerman) {
+          const score = Math.round(Math.max(simF, simG) * 80);
+          if (score >= 60 && score > bestScore) {
+            bestScore = score;
+            bestMatch = {
+              card,
+              reason: `Klingt ähnlich wie „${card.foreign} = ${card.german}“`
+            };
+          }
+        }
+      }
+
+      return bestMatch;
     }
 
     function evaluateAnswerMatch(userAnswer, expectedAnswer) {
@@ -1181,7 +1250,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.add('hidden'), 2400);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 5000);
     }
 
     function openConfirmModal(title, text, onOk) {
@@ -1191,7 +1260,6 @@
       document.getElementById('modal-confirm').classList.remove('hidden');
     }
 
-    // ==================== PERSISTENZ (LOCALSTORAGE + INDEXEDDB) ====================
     function openBackupDb() {
       return new Promise((resolve, reject) => {
         if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
@@ -1256,6 +1324,11 @@
           }))
         : [buildPresetSubject('fr'), buildPresetSubject('en'), buildPresetSubject('ru')];
 
+      const resolvedApiKey =
+        (typeof parsed.geminiApiKey === 'string' && parsed.geminiApiKey.trim()) ||
+        (typeof state?.geminiApiKey === 'string' && state.geminiApiKey.trim()) ||
+        '';
+
       return {
         subjects,
         activeSubjectId: subjects.some((s) => s.id === parsed.activeSubjectId) ? parsed.activeSubjectId : subjects[0].id,
@@ -1265,7 +1338,7 @@
         darkMode: Boolean(parsed.darkMode),
         streak: Number(parsed.streak) || 0,
         bestStreak: Number(parsed.bestStreak) || 0,
-        geminiApiKey: parsed.geminiApiKey || '',
+        geminiApiKey: resolvedApiKey,
         trash: Array.isArray(parsed.trash) ? parsed.trash : []
       };
     }
@@ -1308,7 +1381,6 @@
       saveState();
     }
 
-    // ==================== DARK MODE & VOLLBILD ====================
     function applyDarkModeUI() {
       document.documentElement.classList.toggle('dark', state.darkMode);
       const icon = document.getElementById('dark-icon');
@@ -1362,7 +1434,6 @@
       }
     }
 
-    // ==================== FÄCHER & LEKTIONEN DROPDOWNS ====================
     function renderSubjectTabs() {
       const active = getActiveSubject();
       const label = document.getElementById('active-subject-label');
@@ -1588,7 +1659,23 @@
       }
     }
 
-    // ==================== STARTBILDSCHIRM & QUIZ-LOGIK ====================
+    function requestLeaveQuizToMenu() {
+      if (quizStarted && currentCard && !isAnswered && (state.streak || 0) > 0) {
+        openConfirmModal(
+          'Streak geht verloren?',
+          `Wenn du diese noch unbeantwortete Frage verlässt, geht dein aktueller Streak (${state.streak}) verloren. Trotzdem zurück zum Menü?`,
+          () => {
+            state.streak = 0;
+            saveState();
+            updateHeaderStats();
+            showWelcomeScreen();
+          }
+        );
+        return;
+      }
+      showWelcomeScreen();
+    }
+
     function showWelcomeScreen() {
       stopSpeechRecognition(true);
       quizStarted = false;
@@ -2101,92 +2188,378 @@
       const lines = String(rawText)
         .split(/\r?\n/)
         .map((l) => l.trim())
-        .filter(Boolean);
+        .filter((l) => Boolean(l) && !/^```/.test(l));
 
       const pairs = [];
       for (const line of lines) {
-        const match = line.match(/^(.+?)\s*(?:=|;|->|\t|\s+-\s+)\s*(.+)$/);
+        const cleanedLine = line.replace(/^[-*•\d.)]+\s*/, '').trim();
+        const match = cleanedLine.match(/^(.+?)\s*(?:=|;|->|=>|→|➔|\t|\s+[-–—:]\s+|\s+\/\s+)\s*(.+)$/);
         if (match && match[1].trim() && match[2].trim()) {
-          pairs.push({ foreign: match[1].trim(), german: match[2].trim(), unit: '' });
+          pairs.push({
+            foreign: match[1].replace(/^["“'«]+|["”'»]+$/g, '').trim(),
+            german: match[2].replace(/^["“'«]+|["”'»]+$/g, '').trim(),
+            unit: ''
+          });
         }
       }
       return pairs;
     }
 
-    function openReviewModal(pairs) {
-      if (!Array.isArray(pairs) || !pairs.length) {
-        showToast('Keine gültigen Wortpaare erkannt');
-        return;
-      }
-
+    function buildReviewItemsFromPairs(pairs) {
       const subj = getActiveSubject();
       const defaultUnit = state.activeUnit !== '__ALL__' && state.activeUnit !== '__NONE__' ? state.activeUnit : '';
-      populateUnitSelect(document.getElementById('inline-review-bulk-unit'), defaultUnit);
+      populateUnitSelect(document.getElementById('review-bulk-unit'), defaultUnit);
 
-      reviewDraftItems = pairs.map((p) => {
-        const matchCard = subj?.cards.find(
-          (c) => normalizeText(c.foreign) === normalizeText(p.foreign) && normalizeText(c.german) === normalizeText(p.german)
-        );
+      return pairs.map((p) => {
+        const dupInfo = findDuplicateMatch(p.foreign, p.german, subj);
         return {
           foreign: p.foreign,
           german: p.german,
           unit: p.unit || defaultUnit,
+          // Standardmäßig angehakt; bei erkannter Dublette vorausgewählt zum Zusammenführen (User kann jederzeit abwählen)
           checked: true,
-          action: matchCard ? 'merge' : 'add',
-          matchCard: matchCard || null
+          action: dupInfo ? 'merge' : 'add',
+          matchCard: dupInfo ? dupInfo.card : null,
+          duplicateReason: dupInfo ? dupInfo.reason : '',
+          isEditing: false
         };
       });
-
-      const inlineSection = document.getElementById('inline-review-section');
-      if (inlineSection) inlineSection.classList.remove('hidden');
-      renderReviewItems();
     }
 
-    function renderReviewItems() {
-      const listEl = document.getElementById('inline-review-items-list');
-      const summaryEl = document.getElementById('inline-review-summary-text');
-      if (!listEl) return;
+    // Zeigt die erkannte Liste direkt unter dem Scan-Bereich an, damit der User sofort dort auswählen und speichern kann
+    function renderInlineScanReview() {
+      const section = document.getElementById('scan-inline-review-section');
+      const listEl = document.getElementById('scan-inline-items-list');
+      const summaryEl = document.getElementById('scan-inline-summary');
+      if (!section || !listEl) return;
+
+      if (!reviewDraftItems.length) {
+        section.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      section.classList.remove('hidden');
       listEl.innerHTML = '';
 
-      const selectedCount = reviewDraftItems.filter((i) => i.checked && i.action !== 'skip').length;
-      if (summaryEl) summaryEl.textContent = `${selectedCount} von ${reviewDraftItems.length} Einträgen ausgewählt`;
+      const selectedItems = reviewDraftItems.filter((i) => i.checked && i.action !== 'skip');
+      if (summaryEl) {
+        summaryEl.textContent = `${selectedItems.length} von ${reviewDraftItems.length} ausgewählt (erst beim Speichern übernommen)`;
+      }
 
       reviewDraftItems.forEach((item) => {
-        const row = document.createElement('div');
-        row.className = 'p-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 flex flex-wrap items-center gap-2 text-xs';
+        const isSelected = Boolean(item.checked) && item.action !== 'skip';
+        const hasDup = Boolean(item.matchCard);
 
-        const chk = document.createElement('input');
-        chk.type = 'checkbox';
-        chk.checked = Boolean(item.checked);
-        chk.className = 'rounded text-indigo-600';
-        chk.addEventListener('change', () => {
-          item.checked = chk.checked;
-          renderReviewItems();
+        const row = document.createElement('div');
+        row.className = `p-2.5 rounded-xl border flex flex-col gap-1.5 text-xs transition ${
+          hasDup
+            ? 'border-amber-300 dark:border-amber-700 bg-amber-50/80 dark:bg-amber-950/30'
+            : isSelected
+              ? 'border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900'
+              : 'border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-800/40 opacity-65'
+        }`;
+
+        const mainLine = document.createElement('div');
+        mainLine.className = 'flex items-center justify-between gap-2';
+
+        const wordWrap = document.createElement('div');
+        wordWrap.className = 'min-w-0 flex-1';
+        wordWrap.innerHTML = `<div class="font-bold text-slate-900 dark:text-white truncate">${item.foreign} <span class="text-slate-400">=</span> ${item.german}</div>`;
+
+        // Auf der rechten Seite kann der User die Vokabel jederzeit an- oder abwählen
+        const rightControls = document.createElement('div');
+        rightControls.className = 'flex items-center gap-1.5 shrink-0';
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = `px-2.5 py-1 rounded-lg font-bold text-[11px] flex items-center gap-1 transition ${
+          isSelected
+            ? 'bg-emerald-600 text-white'
+            : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
+        }`;
+        toggleBtn.innerHTML = isSelected ? '<span>Übernehmen ✓</span>' : '<span>Abgewählt ✕</span>';
+        toggleBtn.addEventListener('click', () => {
+          if (isSelected) {
+            item.checked = false;
+            item.action = 'skip';
+          } else {
+            item.checked = true;
+            item.action = item.matchCard ? 'merge' : 'add';
+          }
+          renderInlineScanReview();
+          if (!document.getElementById('modal-review').classList.contains('hidden')) {
+            renderReviewItems();
+          }
         });
 
-        const fInput = document.createElement('input');
-        fInput.type = 'text';
-        fInput.value = item.foreign;
-        fInput.className = 'flex-1 min-w-[110px] px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-semibold';
-        fInput.addEventListener('input', (e) => { item.foreign = e.target.value; });
+        rightControls.appendChild(toggleBtn);
+        mainLine.appendChild(wordWrap);
+        mainLine.appendChild(rightControls);
+        row.appendChild(mainLine);
 
-        const gInput = document.createElement('input');
-        gInput.type = 'text';
-        gInput.value = item.german;
-        gInput.className = 'flex-1 min-w-[110px] px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-semibold';
-        gInput.addEventListener('input', (e) => { item.german = e.target.value; });
+        if (hasDup) {
+          const dupNote = document.createElement('div');
+          dupNote.className = 'flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-amber-200/80 dark:border-amber-800/70 text-[11px]';
 
-        row.appendChild(chk);
-        row.appendChild(fInput);
-        row.appendChild(gInput);
+          const reasonSpan = document.createElement('span');
+          reasonSpan.className = 'font-semibold text-amber-900 dark:text-amber-200';
+          reasonSpan.textContent = `${item.duplicateReason} · Score von „${item.matchCard.foreign}“ (${item.matchCard.scoreF2D}/${MASTERY_TARGET} | ${item.matchCard.scoreD2F}/${MASTERY_TARGET}) bleibt erhalten`;
+
+          const modeBtn = document.createElement('button');
+          modeBtn.type = 'button';
+          modeBtn.className = 'px-2 py-0.5 rounded-md font-bold bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-200';
+          modeBtn.textContent = item.action === 'merge' ? 'Modus: Zusammenführen' : 'Modus: Extra anlegen';
+          modeBtn.addEventListener('click', () => {
+            item.checked = true;
+            item.action = item.action === 'merge' ? 'add' : 'merge';
+            renderInlineScanReview();
+            if (!document.getElementById('modal-review').classList.contains('hidden')) {
+              renderReviewItems();
+            }
+          });
+
+          dupNote.appendChild(reasonSpan);
+          dupNote.appendChild(modeBtn);
+          row.appendChild(dupNote);
+        }
+
         listEl.appendChild(row);
       });
     }
 
-    function commitReviewItems() {
+    function openReviewModal(pairs, rawFallbackText = '', showInlineInScan = false) {
+      const scanModal = document.getElementById('modal-scan');
+      const reviewModal = document.getElementById('modal-review');
+
+      if (!Array.isArray(pairs) || !pairs.length) {
+        if (rawFallbackText && rawFallbackText.trim()) {
+          const bulkArea = document.getElementById('bulk-paste-textarea');
+          if (bulkArea) bulkArea.value = rawFallbackText.trim();
+          if (scanModal) scanModal.classList.remove('hidden');
+          showToast('Text erkannt – bitte Zeilen kurz prüfen');
+          return;
+        }
+        showToast('Keine gültigen Wortpaare erkannt');
+        return;
+      }
+
+      reviewDraftItems = buildReviewItemsFromPairs(pairs);
+      renderInlineScanReview();
+
+      if (showInlineInScan) {
+        if (scanModal) {
+          scanModal.classList.remove('hidden');
+          scanModal.style.display = 'flex';
+        }
+        showToast(`${reviewDraftItems.length} Vokabel(n) erkannt – unter dem Scan prüfen & speichern`);
+        return;
+      }
+
+      if (scanModal) {
+        scanModal.classList.add('hidden');
+        scanModal.style.display = '';
+      }
+      if (reviewModal) {
+        reviewModal.classList.remove('hidden');
+        reviewModal.style.display = 'flex';
+        reviewModal.style.zIndex = '90';
+      }
+      renderReviewItems();
+      showToast(`${reviewDraftItems.length} Wortpaar(e) zur Prüfung geladen`);
+    }
+
+    function renderReviewItems() {
+      const listEl = document.getElementById('review-items-list');
+      const summaryEl = document.getElementById('review-summary-text');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+
+      const activeItems = reviewDraftItems.filter((i) => i.checked && i.action !== 'skip');
+      const mergeCount = activeItems.filter((i) => i.action === 'merge').length;
+      const addCount = activeItems.length - mergeCount;
+
+      if (summaryEl) {
+        summaryEl.textContent = `${activeItems.length} von ${reviewDraftItems.length} ausgewählt (${addCount} neu, ${mergeCount} zusammenführen – wird erst beim Speichern übernommen)`;
+      }
+
+      reviewDraftItems.forEach((item) => {
+        const isAccepted = Boolean(item.checked) && item.action !== 'skip';
+        const hasDuplicate = Boolean(item.matchCard);
+
+        const row = document.createElement('div');
+        row.className = `p-3 rounded-2xl border flex flex-col gap-2 text-xs transition ${
+          hasDuplicate
+            ? 'border-amber-300 dark:border-amber-700 bg-amber-50/60 dark:bg-amber-950/25'
+            : isAccepted
+              ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20'
+              : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 opacity-75'
+        }`;
+
+        const topRow = document.createElement('div');
+        topRow.className = 'flex items-center justify-between gap-2';
+
+        const editToggleBtn = document.createElement('button');
+        editToggleBtn.type = 'button';
+        editToggleBtn.className = `px-2.5 py-1 rounded-xl font-bold border transition ${
+          item.isEditing
+            ? 'bg-indigo-600 text-white border-indigo-600'
+            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400'
+        }`;
+        editToggleBtn.textContent = item.isEditing ? 'Fertig' : 'Bearbeiten';
+        editToggleBtn.addEventListener('click', () => {
+          item.isEditing = !item.isEditing;
+          renderReviewItems();
+        });
+
+        // Auswahl- und Abwahl-Schalter auf der rechten Seite
+        const rightSelectionGroup = document.createElement('div');
+        rightSelectionGroup.className = 'flex items-center gap-1.5 flex-wrap justify-end';
+
+        const yesBtn = document.createElement('button');
+        yesBtn.type = 'button';
+        yesBtn.className = `px-2.5 py-1 rounded-xl font-bold flex items-center gap-1 transition ${
+          isAccepted
+            ? 'bg-emerald-600 text-white shadow-2xs'
+            : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+        }`;
+        yesBtn.innerHTML = `<span>${hasDuplicate ? 'Zusammenführen ✓' : 'Übernehmen ✓'}</span>`;
+        yesBtn.addEventListener('click', () => {
+          item.checked = true;
+          item.action = hasDuplicate ? 'merge' : 'add';
+          renderReviewItems();
+          renderInlineScanReview();
+        });
+
+        const noBtn = document.createElement('button');
+        noBtn.type = 'button';
+        noBtn.className = `px-2.5 py-1 rounded-xl font-bold flex items-center gap-1 transition ${
+          !isAccepted
+            ? 'bg-rose-600 text-white shadow-2xs'
+            : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+        }`;
+        noBtn.innerHTML = `<span>Abwählen ✕</span>`;
+        noBtn.addEventListener('click', () => {
+          item.checked = false;
+          item.action = 'skip';
+          renderReviewItems();
+          renderInlineScanReview();
+        });
+
+        rightSelectionGroup.appendChild(yesBtn);
+        rightSelectionGroup.appendChild(noBtn);
+        topRow.appendChild(editToggleBtn);
+        topRow.appendChild(rightSelectionGroup);
+        row.appendChild(topRow);
+
+        if (item.isEditing) {
+          const editGrid = document.createElement('div');
+          editGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5';
+
+          const fInput = document.createElement('input');
+          fInput.type = 'text';
+          fInput.value = item.foreign;
+          fInput.placeholder = 'Vorderseite / Fremdsprache';
+          fInput.className = 'px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-300 dark:border-indigo-700 font-semibold text-xs outline-none';
+          fInput.addEventListener('input', (e) => {
+            item.foreign = e.target.value;
+          });
+
+          const gInput = document.createElement('input');
+          gInput.type = 'text';
+          gInput.value = item.german;
+          gInput.placeholder = 'Rückseite / Deutsch';
+          gInput.className = 'px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-300 dark:border-indigo-700 font-semibold text-xs outline-none';
+          gInput.addEventListener('input', (e) => {
+            item.german = e.target.value;
+          });
+
+          editGrid.appendChild(fInput);
+          editGrid.appendChild(gInput);
+          row.appendChild(editGrid);
+        } else {
+          const pairDisplay = document.createElement('div');
+          pairDisplay.className = 'px-2.5 py-1.5 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-2';
+          pairDisplay.innerHTML = `
+            <span class="font-bold text-slate-900 dark:text-white break-words">${item.foreign}</span>
+            <span class="text-slate-400 font-bold shrink-0">=</span>
+            <span class="font-bold text-slate-900 dark:text-white break-words text-right">${item.german}</span>
+          `;
+          row.appendChild(pairDisplay);
+        }
+
+        if (hasDuplicate && item.matchCard) {
+          const dupBox = document.createElement('div');
+          dupBox.className = 'px-2.5 py-2 rounded-xl bg-amber-100/80 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 flex flex-col gap-1.5';
+
+          const dupText = document.createElement('div');
+          dupText.className = 'font-semibold leading-snug';
+          dupText.textContent = `${item.duplicateReason}. Beim Zusammenführen bleibt der Score der vorhandenen Vokabel (${item.matchCard.scoreF2D}/${MASTERY_TARGET} | ${item.matchCard.scoreD2F}/${MASTERY_TARGET}) erhalten.`;
+
+          const dupChoiceBar = document.createElement('div');
+          dupChoiceBar.className = 'flex items-center gap-1.5 flex-wrap';
+
+          const mergeChoiceBtn = document.createElement('button');
+          mergeChoiceBtn.type = 'button';
+          mergeChoiceBtn.className = `px-2.5 py-1 rounded-lg font-bold transition ${
+            isAccepted && item.action === 'merge'
+              ? 'bg-amber-600 text-white'
+              : 'bg-white dark:bg-slate-900 text-amber-800 dark:text-amber-200 border border-amber-300 dark:border-amber-700'
+          }`;
+          mergeChoiceBtn.textContent = 'Zusammenführen (Score behalten)';
+          mergeChoiceBtn.addEventListener('click', () => {
+            item.checked = true;
+            item.action = 'merge';
+            renderReviewItems();
+            renderInlineScanReview();
+          });
+
+          const addSeparateBtn = document.createElement('button');
+          addSeparateBtn.type = 'button';
+          addSeparateBtn.className = `px-2.5 py-1 rounded-lg font-bold transition ${
+            isAccepted && item.action === 'add'
+              ? 'bg-emerald-600 text-white'
+              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700'
+          }`;
+          addSeparateBtn.textContent = 'Trotzdem extra hinzufügen';
+          addSeparateBtn.addEventListener('click', () => {
+            item.checked = true;
+            item.action = 'add';
+            renderReviewItems();
+            renderInlineScanReview();
+          });
+
+          const ignoreDupBtn = document.createElement('button');
+          ignoreDupBtn.type = 'button';
+          ignoreDupBtn.className = `px-2.5 py-1 rounded-lg font-bold transition ${
+            !isAccepted
+              ? 'bg-rose-600 text-white'
+              : 'bg-white dark:bg-slate-900 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-700'
+          }`;
+          ignoreDupBtn.textContent = 'Nicht übernehmen';
+          ignoreDupBtn.addEventListener('click', () => {
+            item.checked = false;
+            item.action = 'skip';
+            renderReviewItems();
+            renderInlineScanReview();
+          });
+
+          dupChoiceBar.appendChild(mergeChoiceBtn);
+          dupChoiceBar.appendChild(addSeparateBtn);
+          dupChoiceBar.appendChild(ignoreDupBtn);
+          dupBox.appendChild(dupText);
+          dupBox.appendChild(dupChoiceBar);
+          row.appendChild(dupBox);
+        }
+
+        listEl.appendChild(row);
+      });
+    }
+
+    function commitReviewItems(overrideUnit = null) {
       const subj = getActiveSubject();
       if (!subj) return;
-      const selectedUnit = document.getElementById('inline-review-bulk-unit')?.value || '';
+      const selectedUnit = overrideUnit !== null ? overrideUnit : (document.getElementById('review-bulk-unit')?.value || '');
       let added = 0;
       let merged = 0;
 
@@ -2197,9 +2570,17 @@
         if (!f || !g) return;
 
         if (item.action === 'merge' && item.matchCard) {
+          // Vorhandenen Lernscore (scoreF2D, scoreD2F, wrongCount) bewusst beibehalten
+          const existingScoreF2D = Number(item.matchCard.scoreF2D) || 0;
+          const existingScoreD2F = Number(item.matchCard.scoreD2F) || 0;
+          const existingWrongCount = Number(item.matchCard.wrongCount) || 0;
+
           item.matchCard.foreign = f;
           item.matchCard.german = g;
           if (selectedUnit) item.matchCard.unit = selectedUnit;
+          item.matchCard.scoreF2D = existingScoreF2D;
+          item.matchCard.scoreD2F = existingScoreD2F;
+          item.matchCard.wrongCount = existingWrongCount;
           merged += 1;
         } else {
           subj.cards.push(createCard(f, g, selectedUnit));
@@ -2210,49 +2591,114 @@
       saveState();
       renderUnitTabs();
       updateHeaderStats();
-      const inlineSection = document.getElementById('inline-review-section');
-      if (inlineSection) inlineSection.classList.add('hidden');
-      document.getElementById('modal-scan').classList.add('hidden');
-      showToast(`${added} neu, ${merged} zusammengeführt`);
+
+      const reviewModal = document.getElementById('modal-review');
+      const scanModal = document.getElementById('modal-scan');
+      if (reviewModal) {
+        reviewModal.classList.add('hidden');
+        reviewModal.style.display = '';
+      }
+      if (scanModal) {
+        scanModal.classList.add('hidden');
+        scanModal.style.display = '';
+      }
+      reviewDraftItems = [];
+      renderInlineScanReview();
+
+      showToast(`${added} neu hinzugefügt, ${merged} zusammengeführt (Score erhalten)`);
       if (quizStarted) loadNextCard();
       else showWelcomeScreen();
     }
 
-    function setScanProgress(text, pct, show = true) {
+    function setScanProgress(text, pct, show = true, isError = false) {
       const box = document.getElementById('scan-progress-box');
       const status = document.getElementById('scan-status');
       const bar = document.getElementById('scan-progress-bar');
+      const spinner = box ? box.querySelector('.animate-spin') : null;
       if (!box || !status || !bar) return;
       box.classList.toggle('hidden', !show);
       status.textContent = text;
+      status.className = isError
+        ? 'text-xs font-bold text-rose-700 dark:text-rose-300'
+        : 'text-xs font-bold text-indigo-800 dark:text-indigo-200';
+      bar.className = isError
+        ? 'h-full bg-rose-600 rounded-full transition-all duration-300'
+        : 'h-full bg-indigo-600 rounded-full transition-all duration-300';
+      if (spinner) {
+        spinner.classList.toggle('hidden', isError || pct >= 100);
+      }
       bar.style.width = `${Math.max(5, Math.min(100, pct))}%`;
+    }
+
+    function clearScanWatchdog() {
+      if (scanWatchdogTimer) {
+        clearInterval(scanWatchdogTimer);
+        clearTimeout(scanWatchdogTimer);
+        scanWatchdogTimer = null;
+      }
+    }
+
+    function readImageOriginalForScan(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Datei konnte nicht gelesen werden'));
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          const base64 = dataUrl.split(',')[1] || '';
+          if (!base64) {
+            reject(new Error('Bilddaten sind leer'));
+            return;
+          }
+          resolve({
+            mimeType: file.type || 'image/jpeg',
+            base64
+          });
+        };
+        reader.readAsDataURL(file);
+      });
     }
 
     async function handleImageScan(file) {
       if (!file) return;
-      if (!state.geminiApiKey) {
+      const apiKey = (state.geminiApiKey || document.getElementById('gemini-api-key-input')?.value || '').trim();
+      if (!apiKey) {
         document.getElementById('api-key-box').classList.remove('hidden');
         showToast('Bitte zuerst den Gemini API-Key speichern');
         return;
       }
+      state.geminiApiKey = apiKey;
+      saveState();
 
-      setScanProgress('Bild wird vorbereitet...', 20, true);
+      if (activeScanAbortController) {
+        try { activeScanAbortController.abort(); } catch (e) {}
+      }
+      clearScanWatchdog();
+
+      const controller = new AbortController();
+      activeScanAbortController = controller;
+      const startTime = Date.now();
+
+      setScanProgress('1/4 Bild wird in Originalgröße eingelesen...', 15, true, false);
+
+      scanWatchdogTimer = setInterval(() => {
+        if (activeScanAbortController !== controller) return;
+        const elapsedSec = Math.floor((Date.now() - startTime) / 1000);
+        const dynamicPct = Math.min(88, 35 + elapsedSec * 4);
+        setScanProgress(`2/4 Warte auf Gemini-Antwort (${elapsedSec}s)...`, dynamicPct, true, false);
+      }, 1500);
+
       try {
-        const base64 = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result).split(',')[1]);
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
+        const prepared = await readImageOriginalForScan(file);
+        if (activeScanAbortController !== controller) return;
 
-        setScanProgress('KI liest Einträge aus...', 60, true);
+        setScanProgress('2/4 Sende Bild in Originalgröße an KI...', 35, true, false);
         const subj = getActiveSubject();
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_SCAN_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
         const body = {
           contents: [{
             parts: [
-              { text: `Extrahiere alle Wort- oder Lernpaare aus diesem Bild für das Fach "${subj.name}". Gib nur Zeilen im Format "Vorderseite = Rückseite" aus, ohne Nummerierung.` },
-              { inlineData: { mimeType: file.type || 'image/jpeg', data: base64 } }
+              { text: `Extrahiere alle Wort- oder Lernpaare aus diesem Bild für das Fach "${subj?.name || 'Vokabeln'}". Gib jede Zeile im Format "Vorderseite = Rückseite" aus, ohne Nummerierung und ohne einleitenden Text.` },
+              { inlineData: { mimeType: prepared.mimeType, data: prepared.base64 } }
             ]
           }]
         };
@@ -2260,18 +2706,59 @@
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
+          body: JSON.stringify(body),
+          signal: controller.signal
         });
-        const data = await res.json();
-        setScanProgress('Einträge werden geprüft...', 90, true);
 
-        const rawOut = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        clearScanWatchdog();
+        setScanProgress('3/4 Antwort wird empfangen & ausgewertet...', 85, true, false);
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          const apiErrMsg = data?.error?.message || `HTTP ${res.status}`;
+          setScanProgress(`Fehler bei KI-Anfrage: ${apiErrMsg}`, 100, true, true);
+          showToast(`Scan-Fehler: ${apiErrMsg}`);
+          return;
+        }
+
+        const rawOut = (data?.candidates?.[0]?.content?.parts || [])
+          .map((p) => p?.text || '')
+          .join('\n')
+          .trim();
+
         const pairs = parsePairsFromText(rawOut);
-        setScanProgress('Fertig', 100, false);
-        openReviewModal(pairs);
+        setScanProgress(
+          pairs.length > 0
+            ? `4/4 Fertig: ${pairs.length} Wortpaar(e) erkannt – Liste unten prüfen & speichern`
+            : '4/4 Abgeschlossen: Keine Wortpaare im Bild erkannt',
+          100,
+          true,
+          pairs.length === 0
+        );
+
+        if (pairs.length > 0) {
+          setTimeout(() => {
+            if (activeScanAbortController === controller) {
+              openReviewModal(pairs, rawOut, true);
+            }
+          }, 120);
+        } else {
+          showToast('Keine gültigen Wortpaare erkannt – bitte prüfen, ob die Striche klar sichtbar sind.');
+        }
       } catch (err) {
-        setScanProgress('Scan fehlgeschlagen', 0, false);
-        showToast('Scan fehlgeschlagen – API-Key prüfen');
+        clearScanWatchdog();
+        if (err?.name === 'AbortError') {
+          setScanProgress('Scan abgebrochen', 100, true, true);
+          return;
+        }
+        const msg = err?.message || 'Netzwerk- oder Verarbeitungsfehler';
+        setScanProgress(`Scan fehlgeschlagen: ${msg}`, 100, true, true);
+        showToast('Scan fehlgeschlagen – API-Key & Verbindung prüfen');
+      } finally {
+        if (activeScanAbortController === controller) {
+          activeScanAbortController = null;
+        }
       }
     }
 
@@ -2324,7 +2811,6 @@
       showToast(`${mergedCount} Dublette(n) zusammengeführt`);
     }
 
-    // ==================== VOKABELLISTE, PAPIERKORB & EXPORT ====================
     function renderVocabList() {
       const subj = getActiveSubject();
       const container = document.getElementById('vocab-list-container');
@@ -2480,7 +2966,6 @@
       URL.revokeObjectURL(url);
     }
 
-    // ==================== EVENT-BINDINGS ====================
     function bindEvents() {
       document.addEventListener('click', (e) => {
         if (!e.target.closest('#btn-subject-dropdown') && !e.target.closest('#subject-dropdown-menu')) {
@@ -2493,7 +2978,7 @@
       });
 
       document.getElementById('btn-go-home').addEventListener('click', showWelcomeScreen);
-      document.getElementById('btn-back-to-menu').addEventListener('click', showWelcomeScreen);
+      document.getElementById('btn-back-to-menu').addEventListener('click', requestLeaveQuizToMenu);
       document.getElementById('btn-start-quiz').addEventListener('click', startQuiz);
 
       document.getElementById('btn-subject-dropdown').addEventListener('click', () => {
@@ -2743,6 +3228,28 @@
       document.getElementById('input-scan-camera').addEventListener('change', (e) => handleImageScan(e.target.files?.[0]));
       document.getElementById('input-scan-gallery').addEventListener('change', (e) => handleImageScan(e.target.files?.[0]));
 
+      document.getElementById('btn-expand-full-review').addEventListener('click', () => {
+        const scanModal = document.getElementById('modal-scan');
+        const reviewModal = document.getElementById('modal-review');
+        const defaultUnit = state.activeUnit !== '__ALL__' && state.activeUnit !== '__NONE__' ? state.activeUnit : '';
+        populateUnitSelect(document.getElementById('review-bulk-unit'), defaultUnit);
+        if (scanModal) {
+          scanModal.classList.add('hidden');
+          scanModal.style.display = '';
+        }
+        if (reviewModal) {
+          reviewModal.classList.remove('hidden');
+          reviewModal.style.display = 'flex';
+          reviewModal.style.zIndex = '90';
+        }
+        renderReviewItems();
+      });
+
+      document.getElementById('btn-commit-inline-review').addEventListener('click', () => {
+        const defaultUnit = state.activeUnit !== '__ALL__' && state.activeUnit !== '__NONE__' ? state.activeUnit : '';
+        commitReviewItems(defaultUnit);
+      });
+
       document.getElementById('btn-quick-add-single').addEventListener('click', () => {
         const f = (document.getElementById('quick-add-foreign').value || '').trim();
         const g = (document.getElementById('quick-add-german').value || '').trim();
@@ -2766,22 +3273,25 @@
         e.target.value = '';
       });
 
-      document.getElementById('btn-inline-review-check-all').addEventListener('click', () => {
-        reviewDraftItems.forEach((i) => { i.checked = true; if (i.action === 'skip') i.action = 'add'; });
+      document.getElementById('btn-review-check-all').addEventListener('click', () => {
+        reviewDraftItems.forEach((i) => {
+          i.checked = true;
+          i.action = i.matchCard ? 'merge' : 'add';
+        });
         renderReviewItems();
+        renderInlineScanReview();
       });
 
-      document.getElementById('btn-inline-review-uncheck-all').addEventListener('click', () => {
-        reviewDraftItems.forEach((i) => { i.checked = false; });
+      document.getElementById('btn-review-uncheck-all').addEventListener('click', () => {
+        reviewDraftItems.forEach((i) => {
+          i.checked = false;
+          i.action = 'skip';
+        });
         renderReviewItems();
+        renderInlineScanReview();
       });
 
-      document.getElementById('btn-close-inline-review').addEventListener('click', () => {
-        const inlineSection = document.getElementById('inline-review-section');
-        if (inlineSection) inlineSection.classList.add('hidden');
-      });
-
-      document.getElementById('btn-inline-commit-review').addEventListener('click', commitReviewItems);
+      document.getElementById('btn-commit-review').addEventListener('click', () => commitReviewItems());
 
       document.getElementById('btn-open-list').addEventListener('click', () => {
         document.getElementById('vocab-search-input').value = '';
@@ -2894,7 +3404,19 @@
         btn.addEventListener('click', () => {
           const id = btn.getAttribute('data-close-modal');
           const el = document.getElementById(id);
-          if (el) el.classList.add('hidden');
+          if (el) {
+            el.classList.add('hidden');
+            el.style.display = '';
+          }
+        });
+      });
+
+      document.querySelectorAll('[id^="modal-"]').forEach((modalEl) => {
+        modalEl.addEventListener('click', (e) => {
+          if (e.target === modalEl) {
+            modalEl.classList.add('hidden');
+            modalEl.style.display = '';
+          }
         });
       });
 
@@ -2905,7 +3427,6 @@
       });
     }
 
-    // ==================== INITIALISIERUNG ====================
     window.addEventListener('DOMContentLoaded', async () => {
       applyAppIconAndManifest();
       await loadState();
