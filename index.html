@@ -678,6 +678,41 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL 6: SCAN- & IMPORT-REVIEW (MIT DUPLIKAT- & ARTIKEL-PRÜFUNG) ==================== -->
+  <div id="modal-scan-review" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-xl w-full p-5 shadow-2xl flex flex-col gap-3 max-h-[92vh] animate-pop">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 id="scan-review-title" class="text-lg font-extrabold">Erkannte Vokabeln prüfen</h2>
+          <p id="scan-review-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Haken = Übernehmen · X = Entfernen</p>
+        </div>
+        <button type="button" id="btn-close-scan-review" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="scan-review-summary" class="px-3 py-2 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 text-xs font-semibold text-indigo-800 dark:text-indigo-200 flex flex-wrap items-center justify-between gap-2">
+        <span id="scan-review-stats-text">0 Vokabeln bereit</span>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-review-select-all" class="underline font-bold">Alle anhaken</button>
+          <span>·</span>
+          <button type="button" id="btn-review-deselect-all" class="underline font-bold">Alle abwählen</button>
+        </div>
+      </div>
+
+      <div id="scan-review-list" class="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-2xl"></div>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" id="btn-cancel-scan-review" class="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+          Abbrechen
+        </button>
+        <button type="button" id="btn-commit-scan-review" class="flex-1 py-2.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
+          Liste übernehmen
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST BENACHRICHTIGUNG -->
   <div id="toast-message" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-lg pointer-events-none"></div>
 
@@ -903,6 +938,8 @@
     let isListening = false;
     let currentAudio = null;
     let pendingConfirmCallback = null;
+    let pendingReviewItems = [];
+    let pendingReviewReplaceExisting = false;
 
     // ==================== WEB AUDIO SOUNDS ====================
     let sharedAudioCtx = null;
@@ -2338,43 +2375,279 @@
         : 'flex-1 py-3 px-5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm transition';
     }
 
-    // ==================== KI-SCANNER & CSV / LISTEN-IMPORT ====================
-    function addPairsToActiveSubject(pairs, replaceExisting = false) {
+    // ==================== INTELLIGENTE DUPLIKAT- & ARTIKELPRÜFUNG + SCAN-REVIEW ====================
+    function buildDuplicateAnalysisForPair(foreignRaw, germanRaw, existingCards) {
+      const fTrim = String(foreignRaw || '').trim();
+      const gTrim = String(germanRaw || '').trim();
+      const fNorm = normalizeAnswerBase(fTrim);
+      const gNorm = normalizeAnswerBase(gTrim);
+      const fStem = stripDiacritics(stripArticles(fNorm));
+      const gStem = stripDiacritics(stripArticles(gNorm));
+
+      // 1. Exakte Übereinstimmung (inkl. Artikel)
+      const exactMatch = existingCards.find(c =>
+        normalizeAnswerBase(c.foreign) === fNorm && normalizeAnswerBase(c.german) === gNorm
+      );
+      if (exactMatch) {
+        return {
+          status: 'exact',
+          matchedCardId: exactMatch.id,
+          matchedCard: exactMatch,
+          reason: 'Exakt bereits vorhanden',
+          include: false,
+          action: 'skip'
+        };
+      }
+
+      // 2. Unsichere / ähnliche Übereinstimmung (z. B. mit vs. ohne Artikel, oder gleiche Seite)
+      const fuzzyMatch = existingCards.find(c => {
+        const cfNorm = normalizeAnswerBase(c.foreign);
+        const cgNorm = normalizeAnswerBase(c.german);
+        const cfStem = stripDiacritics(stripArticles(cfNorm));
+        const cgStem = stripDiacritics(stripArticles(cgNorm));
+
+        const foreignArticleDiff = fStem && cfStem && fStem === cfStem && cfNorm !== fNorm;
+        const germanArticleDiff = gStem && cgStem && gStem === cgStem && cgNorm !== gNorm;
+        const sameForeign = fStem && cfStem && fStem === cfStem;
+        const sameGerman = gStem && cgStem && gStem === cgStem;
+
+        return foreignArticleDiff || germanArticleDiff || sameForeign || sameGerman;
+      });
+
+      if (fuzzyMatch) {
+        return {
+          status: 'fuzzy',
+          matchedCardId: fuzzyMatch.id,
+          matchedCard: fuzzyMatch,
+          reason: 'Ähnlicher Eintrag (z. B. Artikel / Schreibweise)',
+          include: true,
+          action: 'merge'
+        };
+      }
+
+      return {
+        status: 'new',
+        matchedCardId: null,
+        matchedCard: null,
+        reason: 'Neu',
+        include: true,
+        action: 'add'
+      };
+    }
+
+    function openScanReviewModal(pairs, options = {}) {
       const subj = getActiveSubject();
-      if (!subj) return { added: 0, skipped: 0 };
-      if (replaceExisting && subj.cards.length > 0) {
+      if (!subj) return;
+
+      const cleanPairs = (pairs || [])
+        .map(([f, g]) => [String(f || '').trim(), String(g || '').trim()])
+        .filter(([f, g]) => f && g);
+
+      if (cleanPairs.length === 0) {
+        showToast('Keine gültigen Vokabelpaare gefunden');
+        return;
+      }
+
+      pendingReviewReplaceExisting = Boolean(options.replaceExisting);
+      const existingCards = pendingReviewReplaceExisting ? [] : (subj.cards || []);
+
+      pendingReviewItems = cleanPairs.map(([foreign, german], idx) => {
+        const analysis = buildDuplicateAnalysisForPair(foreign, german, existingCards);
+        return {
+          tempId: `rev_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
+          foreign,
+          german,
+          ...analysis
+        };
+      });
+
+      const titleEl = document.getElementById('scan-review-title');
+      if (titleEl) {
+        titleEl.textContent = options.title || `${subj.flag} Erkannte Vokabeln prüfen`;
+      }
+
+      renderScanReviewList();
+      document.getElementById('modal-scan-review')?.classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function updateScanReviewSummary() {
+      const statsEl = document.getElementById('scan-review-stats-text');
+      const commitBtn = document.getElementById('btn-commit-scan-review');
+      const selectedCount = pendingReviewItems.filter(it => it.include).length;
+      const fuzzyCount = pendingReviewItems.filter(it => it.status === 'fuzzy').length;
+      const exactCount = pendingReviewItems.filter(it => it.status === 'exact').length;
+
+      let summary = `${selectedCount} von ${pendingReviewItems.length} ausgewählt`;
+      if (fuzzyCount > 0) summary += ` · ${fuzzyCount} Rückfrage(n)`;
+      if (exactCount > 0) summary += ` · ${exactCount} exakt doppelt`;
+
+      if (statsEl) statsEl.textContent = summary;
+      if (commitBtn) {
+        commitBtn.textContent = selectedCount > 0
+          ? `Liste übernehmen (${selectedCount})`
+          : 'Liste übernehmen';
+      }
+    }
+
+    function renderScanReviewList() {
+      const container = document.getElementById('scan-review-list');
+      if (!container) return;
+      container.innerHTML = '';
+
+      if (pendingReviewItems.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Keine Vokabeln mehr in der Auswahl.</div>`;
+        updateScanReviewSummary();
+        return;
+      }
+
+      pendingReviewItems.forEach((item, idx) => {
+        const row = document.createElement('div');
+        const bgClass = item.status === 'fuzzy'
+          ? 'bg-amber-50/70 dark:bg-amber-950/25'
+          : item.status === 'exact'
+            ? 'bg-slate-50/90 dark:bg-slate-800/40'
+            : '';
+        row.className = `p-3 flex flex-col gap-2 ${bgClass} ${!item.include ? 'opacity-65' : ''}`;
+
+        const badgeHtml = item.status === 'fuzzy'
+          ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/70 text-amber-800 dark:text-amber-200 text-[10px] font-bold">⚠️ Unsichere Dopplung</span>`
+          : item.status === 'exact'
+            ? `<span class="px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[10px] font-bold">Bereits vorhanden</span>`
+            : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">Neu</span>`;
+
+        const existingInfoHtml = item.matchedCard
+          ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 bg-white/80 dark:bg-slate-900/70 px-2.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
+              <span>Vorhanden: <strong>${escapeHtml(item.matchedCard.foreign)}</strong> = <strong>${escapeHtml(item.matchedCard.german)}</strong> (Lernstand: ${item.matchedCard.scoreF2D || 0}/5 · ${item.matchedCard.scoreD2F || 0}/5)</span>
+              ${item.status === 'fuzzy' ? `
+                <select data-action-idx="${idx}" class="rev-fuzzy-action px-2 py-1 rounded-lg bg-amber-100/80 dark:bg-amber-900/60 text-amber-900 dark:text-amber-100 text-[11px] font-bold border border-amber-300 dark:border-amber-700">
+                  <option value="merge" ${item.action === 'merge' ? 'selected' : ''}>Zusammenführen (Lernstand behalten)</option>
+                  <option value="add" ${item.action === 'add' ? 'selected' : ''}>Als eigene Vokabel behalten</option>
+                  <option value="skip" ${item.action === 'skip' ? 'selected' : ''}>Überspringen</option>
+                </select>
+              ` : ''}
+            </div>`
+          : '';
+
+        row.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex-1 min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              <input type="text" data-edit-f="${idx}" value="${escapeHtml(item.foreign)}" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white" />
+              <input type="text" data-edit-g="${idx}" value="${escapeHtml(item.german)}" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200" />
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-toggle-idx="${idx}" title="Übernehmen umschalten" class="w-8 h-8 rounded-xl flex items-center justify-center border transition ${
+                item.include
+                  ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs'
+                  : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 text-slate-400'
+              }">
+                <i data-lucide="check" class="w-4 h-4"></i>
+              </button>
+              <button type="button" data-remove-idx="${idx}" title="Aus Liste entfernen" class="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 flex items-center justify-center transition">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            ${badgeHtml}
+          </div>
+          ${existingInfoHtml}
+        `;
+
+        row.querySelector(`[data-edit-f="${idx}"]`)?.addEventListener('input', (e) => {
+          pendingReviewItems[idx].foreign = e.target.value;
+        });
+        row.querySelector(`[data-edit-g="${idx}"]`)?.addEventListener('input', (e) => {
+          pendingReviewItems[idx].german = e.target.value;
+        });
+        row.querySelector(`[data-toggle-idx="${idx}"]`)?.addEventListener('click', () => {
+          pendingReviewItems[idx].include = !pendingReviewItems[idx].include;
+          if (pendingReviewItems[idx].include && pendingReviewItems[idx].action === 'skip') {
+            pendingReviewItems[idx].action = pendingReviewItems[idx].matchedCard ? 'merge' : 'add';
+          }
+          renderScanReviewList();
+        });
+        row.querySelector(`[data-remove-idx="${idx}"]`)?.addEventListener('click', () => {
+          pendingReviewItems.splice(idx, 1);
+          renderScanReviewList();
+        });
+        row.querySelector(`[data-action-idx="${idx}"]`)?.addEventListener('change', (e) => {
+          const val = e.target.value;
+          pendingReviewItems[idx].action = val;
+          pendingReviewItems[idx].include = val !== 'skip';
+          renderScanReviewList();
+        });
+
+        container.appendChild(row);
+      });
+
+      updateScanReviewSummary();
+      refreshIcons();
+    }
+
+    function commitPendingReviewItems() {
+      const subj = getActiveSubject();
+      if (!subj) return;
+
+      if (pendingReviewReplaceExisting && subj.cards.length > 0) {
         moveCardsToTrash(subj.cards, subj.id, subj.name, subj.flag);
         subj.cards = [];
       }
+
       let added = 0;
-      let skipped = 0;
-      pairs.forEach(([foreign, german], idx) => {
-        const f = String(foreign || '').trim();
-        const g = String(german || '').trim();
+      let merged = 0;
+
+      pendingReviewItems.forEach((item, idx) => {
+        if (!item.include || item.action === 'skip') return;
+        const f = String(item.foreign || '').trim();
+        const g = String(item.german || '').trim();
         if (!f || !g) return;
-        const exists = subj.cards.some(
-          c => c.foreign.toLowerCase() === f.toLowerCase() && c.german.toLowerCase() === g.toLowerCase()
-        );
-        if (!exists) {
-          subj.cards.push({
-            id: `card_${Date.now().toString(36)}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
-            foreign: f,
-            german: g,
-            scoreF2D: 0,
-            scoreD2F: 0,
-            wrongCount: 0
-          });
-          added++;
-        } else {
-          skipped++;
+
+        if (item.matchedCardId && item.action === 'merge') {
+          const existing = subj.cards.find(c => c.id === item.matchedCardId);
+          if (existing) {
+            // WICHTIG: Lernstand (scoreF2D, scoreD2F, wrongCount) der vorhandenen Vokabel bleibt erhalten!
+            existing.foreign = f;
+            existing.german = g;
+            merged++;
+            return;
+          }
         }
+
+        subj.cards.push({
+          id: `card_${Date.now().toString(36)}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+          foreign: f,
+          german: g,
+          scoreF2D: 0,
+          scoreD2F: 0,
+          wrongCount: 0
+        });
+        added++;
       });
+
+      pendingReviewItems = [];
+      pendingReviewReplaceExisting = false;
+      document.getElementById('modal-scan-review')?.classList.add('hidden');
+      document.getElementById('modal-scan')?.classList.add('hidden');
+
       saveAllDecks();
       renderSubjectTabs();
       updateCounters();
       updateWelcomeHint();
-      if (replaceExisting || !currentCard) loadNextCard();
-      return { added, skipped };
+      if (isQuizStarted || !currentCard) loadNextCard();
+
+      if (added > 0 && merged > 0) {
+        showToast(`${added} neu hinzugefügt, ${merged} zusammengeführt (Lernstand behalten)`);
+      } else if (merged > 0) {
+        showToast(`${merged} Vokabel(n) zusammengeführt (Lernstand behalten)`);
+      } else {
+        showToast(`${added} Vokabel(n) übernommen`);
+      }
+    }
+
+    function addPairsToActiveSubject(pairs, replaceExisting = false) {
+      openScanReviewModal(pairs, { replaceExisting });
     }
 
     function parseCsvLine(line, delimiter) {
@@ -2531,12 +2804,11 @@
         const items = JSON.parse(jsonMatch[0]);
         const pairs = items.map(it => [it.foreign, it.german]);
         const replaceExisting = Boolean(document.getElementById('chk-replace-existing')?.checked);
-        const { added, skipped } = addPairsToActiveSubject(pairs, replaceExisting);
-        const info = skipped > 0
-          ? `${added} neue Vokabeln übernommen (${skipped} bereits vorhanden).`
-          : `${added} neue Vokabeln erfolgreich übernommen!`;
-        if (statusEl) statusEl.textContent = info;
-        showToast(`${added} Vokabeln hinzugefügt`);
+        if (statusEl) statusEl.textContent = `${pairs.length} Vokabelpaare erkannt – bitte unten prüfen & übernehmen.`;
+        openScanReviewModal(pairs, {
+          replaceExisting,
+          title: `📸 ${pairs.length} erkannte Vokabeln prüfen`
+        });
       } catch (err) {
         if (statusEl) {
           statusEl.textContent = `Fehler beim Scannen: ${err?.message || 'Unbekannter Fehler'}`;
@@ -2921,10 +3193,33 @@
           showToast('Bitte beide Felder ausfüllen');
           return;
         }
-        const { added } = addPairsToActiveSubject([[f, g]], false);
+        const subj = getActiveSubject();
+        const analysis = buildDuplicateAnalysisForPair(f, g, subj?.cards || []);
+        if (analysis.status !== 'new') {
+          openScanReviewModal([[f, g]], {
+            replaceExisting: false,
+            title: '⚠️ Mögliche Dopplung prüfen'
+          });
+          fInput.value = '';
+          gInput.value = '';
+          return;
+        }
+        subj.cards.push({
+          id: `card_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+          foreign: f,
+          german: g,
+          scoreF2D: 0,
+          scoreD2F: 0,
+          wrongCount: 0
+        });
+        saveAllDecks();
+        renderSubjectTabs();
+        updateCounters();
+        updateWelcomeHint();
+        if (!currentCard) loadNextCard();
         fInput.value = '';
         gInput.value = '';
-        showToast(added ? 'Vokabel hinzugefügt' : 'Vokabel existiert bereits');
+        showToast('Vokabel hinzugefügt');
       });
 
       document.getElementById('input-import-csv')?.addEventListener('change', (e) => {
@@ -2939,9 +3234,10 @@
             return;
           }
           const replaceExisting = Boolean(document.getElementById('chk-replace-existing')?.checked);
-          const { added, skipped } = addPairsToActiveSubject(pairs, replaceExisting);
-          showToast(skipped > 0 ? `${added} übernommen (${skipped} doppelt)` : `${added} Vokabeln übernommen`);
-          document.getElementById('modal-scan')?.classList.add('hidden');
+          openScanReviewModal(pairs, {
+            replaceExisting,
+            title: `📄 ${pairs.length} importierte Vokabeln prüfen`
+          });
         };
         reader.readAsText(file);
         e.target.value = '';
@@ -2955,11 +3251,32 @@
           return;
         }
         const replaceExisting = Boolean(document.getElementById('chk-replace-existing')?.checked);
-        const { added, skipped } = addPairsToActiveSubject(pairs, replaceExisting);
         ta.value = '';
-        showToast(skipped > 0 ? `${added} übernommen (${skipped} doppelt)` : `${added} Vokabeln übernommen`);
-        document.getElementById('modal-scan')?.classList.add('hidden');
+        openScanReviewModal(pairs, {
+          replaceExisting,
+          title: `📋 ${pairs.length} Vokabeln aus Liste prüfen`
+        });
       });
+
+      // Scan-Review Modal Steuerung
+      document.getElementById('btn-close-scan-review')?.addEventListener('click', () => {
+        document.getElementById('modal-scan-review')?.classList.add('hidden');
+      });
+      document.getElementById('btn-cancel-scan-review')?.addEventListener('click', () => {
+        document.getElementById('modal-scan-review')?.classList.add('hidden');
+      });
+      document.getElementById('btn-review-select-all')?.addEventListener('click', () => {
+        pendingReviewItems.forEach(it => {
+          it.include = true;
+          if (it.action === 'skip') it.action = it.matchedCard ? 'merge' : 'add';
+        });
+        renderScanReviewList();
+      });
+      document.getElementById('btn-review-deselect-all')?.addEventListener('click', () => {
+        pendingReviewItems.forEach(it => { it.include = false; });
+        renderScanReviewList();
+      });
+      document.getElementById('btn-commit-scan-review')?.addEventListener('click', commitPendingReviewItems);
 
       // Liste & Papierkorb
       document.getElementById('btn-open-list')?.addEventListener('click', () => {
