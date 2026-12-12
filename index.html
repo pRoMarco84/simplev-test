@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content" />
   <title>SimpleV – The Vocabulary App</title>
-  <meta name="theme-color" content="#11183a" />
+  <meta name="theme-color" content="#131642" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -44,7 +44,7 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-    /* Wenn Bildschirmtastatur aktiv ist: obere Leisten ausblenden für maximalen Platz */
+    /* Wenn Bildschirmtastatur aktiv ist: obere Leisten ausblenden */
     body.kb-open #top-header-bar,
     body.kb-open #quiz-only-streak-bar,
     body.kb-open #mode-selector-bar,
@@ -62,33 +62,6 @@
       font-size: 1.55rem !important;
       line-height: 1.9rem !important;
     }
-
-    /* SimpleV Wortmarke: Simple etwas kleiner, V größer direkt dran */
-    .wordmark-simple {
-      font-size: 1.65rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1;
-    }
-    .wordmark-v {
-      font-size: 2.35rem;
-      font-weight: 900;
-      letter-spacing: -0.04em;
-      line-height: 1;
-    }
-    .wordmark-mini-simple {
-      font-size: 0.82rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1;
-    }
-    .wordmark-mini-v {
-      font-size: 1.15rem;
-      font-weight: 900;
-      letter-spacing: -0.04em;
-      line-height: 1;
-    }
-
     @keyframes popIn {
       0% { transform: scale(0.95); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
@@ -96,26 +69,36 @@
     .animate-pop {
       animation: popIn 0.22s ease-out;
     }
-
-    /* Grüner Flammenlauf um die richtige Antwort */
-    @keyframes greenFlameRun {
+    /* SimpleV Schriftzug: Simple kleiner, großes V direkt ohne Leerzeichen */
+    .wordmark-simple {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1;
+    }
+    .wordmark-v {
+      font-size: 2.55rem;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 0.9;
+    }
+    /* Kurzer grüner Flammenlauf um die richtige Antwort */
+    @keyframes greenFlameRing {
       0% {
-        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.9), 0 0 18px rgba(16, 185, 129, 0.75);
-        border-color: #22c55e;
-      }
-      50% {
-        box-shadow: 0 0 0 7px rgba(34, 197, 94, 0.22), 0 0 28px rgba(34, 197, 94, 0.9);
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.9), 0 0 22px 4px rgba(52, 211, 153, 0.75);
         border-color: #10b981;
       }
+      55% {
+        box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.2), 0 0 30px 8px rgba(16, 185, 129, 0.55);
+        border-color: #34d399;
+      }
       100% {
-        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0), 0 0 8px rgba(34, 197, 94, 0.25);
-        border-color: #22c55e;
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
       }
     }
     .green-flame-run {
-      animation: greenFlameRun 1.05s ease-out forwards;
+      animation: greenFlameRing 0.95s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
     /* Flammen-Badge & Aufloder-Animation */
     @keyframes flameFlare {
       0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
@@ -145,65 +128,51 @@
   </style>
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans flex flex-col select-none">
-  <!-- Wiederverwendbares SimpleV Flaggen-Emblem exakt nach Vorlage -->
+  <!-- Präzises SimpleV Flaggen-V Emblem mit gleichmäßig dünner weißer Kontur, feinen Abrundungen und klaren Trennstegen -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
-      <!-- Sauber konstruiertes V mit gleichmäßig dünner weißer Umrandung, feinen Abrundungen und klaren Trennstegen -->
-      <!-- Linker Schenkel: Deutschland (Schwarz-Rot-Gold) -->
-      <clipPath id="svLeftClip">
-        <path d="M21.5 22.8 L38.5 22.8 L49.6 54.5 L43.4 72.5 Z" />
+      <clipPath id="svClipLeft">
+        <path d="M 19.5 16.5 L 36.2 16.5 L 49.0 54.0 L 44.3 80.5 L 19.5 16.5 Z" />
       </clipPath>
-      <!-- Rechter Schenkel oben: Großbritannien (Union Jack) -->
-      <clipPath id="svUkClip">
-        <path d="M61.5 22.8 L78.5 22.8 L72.3 40.5 L55.3 40.5 Z" />
+      <clipPath id="svClipUK">
+        <polygon points="62.2,16.5 80.5,16.5 73.1,36.2 55.5,36.2" />
       </clipPath>
-      <!-- Rechter Schenkel Mitte: Frankreich -->
-      <clipPath id="svFrClip">
-        <path d="M54.3 43.3 L71.3 43.3 L65.5 59.8 L48.5 59.8 Z" />
+      <clipPath id="svClipFR">
+        <polygon points="54.2,39.8 71.8,39.8 64.4,59.5 47.4,59.5" />
       </clipPath>
-      <!-- Rechter Schenkel unten: Russland -->
-      <clipPath id="svRuClip">
-        <path d="M47.5 62.6 L64.5 62.6 L59.4 77.2 L42.4 77.2 Z" />
+      <clipPath id="svClipRU">
+        <polygon points="46.2,63.1 63.1,63.1 55.6,83.5 47.2,83.5" />
       </clipPath>
 
       <g id="simpleVEmblem">
-        <!-- Äußerer weißer V-Rahmen mit feiner Abrundung und gleichmäßiger Konturstärke -->
-        <path d="M17.2 19.8 L40.6 19.8 L50 46.8 L59.4 19.8 L82.8 19.8 L61.5 80.2 L38.5 80.2 Z"
-              fill="#ffffff" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round" />
+        <path d="M 15.5 13.5 L 38.6 13.5 L 50.0 47.2 L 60.2 13.5 L 84.5 13.5 L 58.3 86.5 L 41.7 86.5 Z"
+              fill="#ffffff" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
 
-        <!-- Linker Schenkel: Deutschland -->
-        <g clip-path="url(#svLeftClip)">
-          <rect x="18" y="21" width="35" height="18.5" fill="#0b0c10" />
-          <rect x="18" y="39.5" width="35" height="17.5" fill="#dd0000" />
-          <rect x="18" y="57" width="35" height="19" fill="#ffce00" />
+        <g clip-path="url(#svClipLeft)">
+          <rect x="14" y="14" width="40" height="22" fill="#111111" />
+          <rect x="14" y="36" width="40" height="22" fill="#dd0000" />
+          <rect x="14" y="58" width="40" height="26" fill="#ffce00" />
         </g>
 
-        <!-- Rechter Schenkel oben: Großbritannien -->
-        <g clip-path="url(#svUkClip)">
-          <rect x="53" y="21" width="28" height="21" fill="#012169" />
-          <path d="M53 21 L81 42 M81 21 L53 42" stroke="#ffffff" stroke-width="3.6" />
-          <path d="M53 21 L81 42 M81 21 L53 42" stroke="#c8102e" stroke-width="1.6" />
-          <path d="M67 21 V42 M53 31.5 H81" stroke="#ffffff" stroke-width="5.2" />
-          <path d="M67 21 V42 M53 31.5 H81" stroke="#c8102e" stroke-width="2.8" />
+        <g clip-path="url(#svClipUK)">
+          <rect x="54" y="15" width="29" height="23" fill="#012169" />
+          <path d="M 54 15 L 83 38 M 83 15 L 54 38" stroke="#ffffff" stroke-width="4.4" />
+          <path d="M 54 15 L 83 38 M 83 15 L 54 38" stroke="#c8102e" stroke-width="2.1" />
+          <path d="M 68.2 15 V 38 M 54 26.4 H 83" stroke="#ffffff" stroke-width="5.6" />
+          <path d="M 68.2 15 V 38 M 54 26.4 H 83" stroke="#c8102e" stroke-width="3.1" />
         </g>
 
-        <!-- Rechter Schenkel Mitte: Frankreich -->
-        <g clip-path="url(#svFrClip)">
-          <rect x="47" y="42" width="8.5" height="19" fill="#1d4ed8" />
-          <rect x="55.5" y="42" width="8.5" height="19" fill="#ffffff" />
-          <rect x="64" y="42" width="9" height="19" fill="#dc2626" />
+        <g clip-path="url(#svClipFR)">
+          <polygon points="53,39 60.5,39 53.5,60 46,60" fill="#0055a4" />
+          <polygon points="60.5,39 67.2,39 60.2,60 53.5,60" fill="#ffffff" />
+          <polygon points="67.2,39 74,39 67,60 60.2,60" fill="#ef4135" />
         </g>
 
-        <!-- Rechter Schenkel unten: Russland -->
-        <g clip-path="url(#svRuClip)">
-          <rect x="41" y="61.5" width="26" height="5.5" fill="#f8fafc" />
-          <rect x="41" y="67" width="26" height="5.5" fill="#1d4ed8" />
-          <rect x="41" y="72.5" width="26" height="6" fill="#dc2626" />
+        <g clip-path="url(#svClipRU)">
+          <rect x="45" y="62.5" width="22" height="7.2" fill="#ffffff" />
+          <rect x="45" y="69.7" width="22" height="7.0" fill="#0039a6" />
+          <rect x="45" y="76.7" width="22" height="8.0" fill="#d52b1e" />
         </g>
-
-        <!-- Gleichmäßig dünne weiße Trennlinien zwischen allen Flaggen-Segmenten -->
-        <path d="M49.6 54.5 L42.4 77.2" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" />
-        <path d="M54.5 41.9 L73.5 41.9 M47.8 61.2 L66.5 61.2" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" />
       </g>
     </defs>
   </svg>
@@ -211,16 +180,36 @@
   <!-- ==================== 3-ZEILIGES MENÜ ==================== -->
   <header id="top-header-bar" class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-3 pt-2.5 pb-2 shrink-0 z-20 shadow-sm">
     <div class="max-w-3xl mx-auto flex flex-col gap-2">
-      <!-- Zeile 1: Links kompaktes V-Logo + Fächer, rechts +Fach & Löschen -->
+      <!-- Zeile 1: Links kompaktes V-Logo + Fächer-Dropdown, rechts +Fach & Löschen -->
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5 min-w-0 flex-1 overflow-x-auto no-scrollbar">
+        <div class="flex items-center gap-2 min-w-0 flex-1 relative">
           <button id="btn-go-welcome" type="button" title="Startseite anzeigen" class="w-8 h-8 rounded-xl bg-[#131642] text-white flex items-center justify-center shrink-0 shadow-xs">
             <svg viewBox="0 0 100 100" width="26" height="26" aria-label="SimpleV">
               <use href="#simpleVEmblem" />
             </svg>
           </button>
 
-          <div id="subject-tabs" class="flex items-center gap-1.5 shrink-0 pr-1"></div>
+          <!-- Aktives Fach als Dropdown-Trigger -->
+          <div id="subject-dropdown-wrapper" class="relative min-w-0 flex-1 max-w-[230px]">
+            <button id="btn-subject-dropdown" type="button" aria-haspopup="listbox" aria-expanded="false" class="w-full px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-between gap-2 shadow-xs transition">
+              <span class="flex items-center gap-1.5 min-w-0">
+                <span id="active-subject-flag" class="shrink-0">🇫🇷</span>
+                <span id="active-subject-name" class="truncate">Französisch</span>
+              </span>
+              <i id="subject-dropdown-chevron" data-lucide="chevron-down" class="w-4 h-4 shrink-0 transition-transform duration-200"></i>
+            </button>
+
+            <!-- Dropdown-Liste aller Fächer -->
+            <div id="subject-dropdown-menu" role="listbox" class="hidden absolute left-0 top-full mt-1.5 w-64 max-w-[82vw] bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl py-1.5 z-40 animate-pop">
+              <div id="subject-tabs" class="max-h-64 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/70"></div>
+              <div class="border-t border-slate-200 dark:border-slate-800 mt-1 pt-1 px-1.5">
+                <button id="btn-dropdown-add-subject" type="button" class="w-full px-2.5 py-2 rounded-xl text-left text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 flex items-center gap-2 transition">
+                  <i data-lucide="plus-circle" class="w-4 h-4 shrink-0"></i>
+                  <span>Neues Fach / Thema anlegen</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0 pl-1 border-l border-slate-200 dark:border-slate-800">
@@ -235,29 +224,30 @@
         </div>
       </div>
 
-      <!-- Zeile 2: Darkmode, Liste, Vollbild -->
+      <!-- Zeile 2: Darkmode, Liste (inkl. Papierkorb-Zähler), Vollbild -->
       <div class="grid grid-cols-3 items-center gap-2">
         <button id="btn-toggle-dark" type="button" title="Hell / Dunkel" class="py-1.5 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
           <i id="dark-icon" data-lucide="moon" class="w-4 h-4"></i>
-          <span>Darkmode</span>
+          <span>Theme</span>
         </button>
 
-        <button id="btn-open-list" type="button" title="Vokabelliste & Backup" class="py-1.5 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+        <button id="btn-open-list" type="button" title="Vokabelliste, Papierkorb & Backup" class="relative py-1.5 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
           <i data-lucide="list-checks" class="w-4 h-4"></i>
           <span>Liste</span>
+          <span id="trash-dot" class="hidden w-2 h-2 rounded-full bg-amber-500" title="Gelöschte Elemente im Papierkorb"></span>
         </button>
 
         <button id="btn-toggle-fullscreen" type="button" title="Vollbild umschalten" class="py-1.5 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
           <i id="fullscreen-icon" data-lucide="maximize-2" class="w-4 h-4"></i>
-          <span id="fullscreen-label">Vollbild</span>
+          <span>Vollbild</span>
         </button>
       </div>
 
-      <!-- Zeile 3: Links Pokal + Zahl | Mitte Flamme | Rechts Scan -->
+      <!-- Zeile 3: Links Pokal + Anzahl | Mitte runde Flamme | Rechts + Scan -->
       <div class="grid grid-cols-3 items-center gap-1.5">
         <div class="flex items-center justify-start min-w-0">
-          <div title="Gemeisterte Vokabeln" class="px-3 py-1.5 rounded-2xl bg-gradient-to-r from-emerald-500/15 to-teal-500/15 dark:from-emerald-500/20 dark:to-teal-500/20 border border-emerald-400/40 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold inline-flex items-center gap-1.5 shadow-2xs">
-            <i data-lucide="trophy" class="w-3.5 h-3.5 shrink-0 text-emerald-500"></i>
+          <div title="Gemeisterte Vokabeln" class="px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold flex items-center gap-1.5 shrink-0">
+            <i data-lucide="trophy" class="w-3.5 h-3.5 shrink-0"></i>
             <span id="learned-counter">0</span>
           </div>
         </div>
@@ -269,8 +259,8 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-end">
-          <button id="btn-open-scan" type="button" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm shrink-0 transition">
+        <div class="flex items-center justify-end gap-1.5 shrink-0">
+          <button id="btn-open-scan" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm shrink-0 transition">
             <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
             <span>+ Scan</span>
           </button>
@@ -279,65 +269,64 @@
     </div>
   </header>
 
-  <!-- NUR FLAMME IM AKTIVEN QUIZ-LAUF (Menüleiste ausgeblendet: Mitte Flamme | Rechts Menü) -->
-  <div id="quiz-only-streak-bar" class="hidden bg-white/95 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800 px-3 py-1.5 shrink-0 z-20">
-    <div class="max-w-3xl mx-auto grid grid-cols-3 items-center gap-2">
-      <div></div>
+  <!-- NUR IM AKTIVEN QUIZ: Mitte Flamme, rechts Menü-Button -->
+  <div id="quiz-only-streak-bar" class="hidden bg-white/95 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800 px-3 py-1.5 shrink-0 z-20 grid grid-cols-3 items-center gap-2">
+    <div></div>
 
-      <div class="flex items-center justify-center">
-        <div id="quiz-streak-badge" title="Deine Lern-Serie" class="w-11 h-11 rounded-full bg-gradient-to-br from-amber-100 via-orange-100 to-amber-200 dark:from-amber-950 dark:via-orange-950 dark:to-amber-900 border-2 border-amber-400 dark:border-amber-600 text-amber-800 dark:text-amber-200 shadow-xs flex flex-col items-center justify-center leading-none transition-all duration-300">
-          <i id="quiz-streak-flame-icon" data-lucide="flame" class="w-4 h-4 text-orange-500 fill-orange-500"></i>
-          <span id="quiz-streak-counter" class="text-[11px] font-extrabold mt-0.5">0</span>
-        </div>
+    <div class="flex items-center justify-center">
+      <div id="quiz-streak-badge" title="Deine Lern-Serie" class="w-11 h-11 rounded-full bg-gradient-to-br from-amber-100 via-orange-100 to-amber-200 dark:from-amber-950 dark:via-orange-950 dark:to-amber-900 border-2 border-amber-400 dark:border-amber-600 text-amber-800 dark:text-amber-200 shadow-xs flex flex-col items-center justify-center leading-none transition-all duration-300">
+        <i id="quiz-streak-flame-icon" data-lucide="flame" class="w-4 h-4 text-orange-500 fill-orange-500"></i>
+        <span id="quiz-streak-counter" class="text-[11px] font-extrabold mt-0.5">0</span>
       </div>
+    </div>
 
-      <div class="flex items-center justify-end">
-        <button id="btn-exit-quiz" type="button" title="Zurück zur Übersicht / Menü einblenden" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition">
-          <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
-          <span>Menü</span>
-        </button>
-      </div>
+    <div class="flex items-center justify-end min-w-0">
+      <button id="btn-show-menu" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-semibold flex items-center gap-1 transition">
+        <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+        <span>Menü</span>
+      </button>
     </div>
   </div>
 
-  <!-- MODUS-LEISTE & ZENTRIERTE RICHTUNGS-AUSWAHL -->
+  <!-- MODUS-LEISTE (4 SYMBOLE) & ZENTRIERTER RICHTUNGS-FILTER -->
   <section id="mode-selector-bar" class="bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 px-3 py-2 shrink-0">
     <div class="max-w-3xl mx-auto flex flex-col items-center gap-2">
       <div class="w-full grid grid-cols-4 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl">
-        <button type="button" data-mode="mix" title="Mix (Shuffle)" aria-label="Mix" class="mode-btn py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center transition bg-indigo-600 text-white shadow-sm">
-          <i data-lucide="shuffle" class="w-4 h-4 shrink-0"></i>
+        <button type="button" data-mode="mix" title="Mix" aria-label="Mix" class="mode-btn py-2 px-2 rounded-xl flex items-center justify-center transition bg-indigo-600 text-white shadow-sm">
+          <i data-lucide="shuffle" class="w-4 h-4"></i>
         </button>
-        <button type="button" data-mode="mc" title="Auswahl" aria-label="Auswahl" class="mode-btn py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center transition text-slate-600 dark:text-slate-300">
-          <i data-lucide="check-square" class="w-4 h-4 shrink-0"></i>
+        <button type="button" data-mode="mc" title="Auswahl" aria-label="Auswahl" class="mode-btn py-2 px-2 rounded-xl flex items-center justify-center transition text-slate-600 dark:text-slate-300">
+          <i data-lucide="check-square" class="w-4 h-4"></i>
         </button>
-        <button type="button" data-mode="type" title="Tippen" aria-label="Tippen" class="mode-btn py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center transition text-slate-600 dark:text-slate-300">
-          <i data-lucide="keyboard" class="w-4 h-4 shrink-0"></i>
+        <button type="button" data-mode="type" title="Tippen" aria-label="Tippen" class="mode-btn py-2 px-2 rounded-xl flex items-center justify-center transition text-slate-600 dark:text-slate-300">
+          <i data-lucide="keyboard" class="w-4 h-4"></i>
         </button>
-        <button type="button" data-mode="speak" title="Sprechen" aria-label="Sprechen" class="mode-btn py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center transition text-slate-600 dark:text-slate-300">
-          <i data-lucide="mic" class="w-4 h-4 shrink-0"></i>
+        <button type="button" data-mode="speak" title="Sprechen" aria-label="Sprechen" class="mode-btn py-2 px-2 rounded-xl flex items-center justify-center transition text-slate-600 dark:text-slate-300">
+          <i data-lucide="mic" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <div id="direction-pills" class="inline-flex items-center justify-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
-        <button type="button" data-dir="both" class="dir-btn px-2.5 py-1 rounded-lg font-bold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition">
-          ⇄ Beide
-        </button>
-        <button type="button" data-dir="f2d" id="dir-btn-f2d" class="dir-btn px-2.5 py-1 rounded-lg font-medium text-slate-600 dark:text-slate-300 transition">
-          🇫🇷 → 🇩🇪
-        </button>
-        <button type="button" data-dir="d2f" id="dir-btn-d2f" class="dir-btn px-2.5 py-1 rounded-lg font-medium text-slate-600 dark:text-slate-300 transition">
-          🇩🇪 → 🇫🇷
-        </button>
+      <div class="flex items-center justify-center w-full">
+        <div id="direction-pills" class="inline-flex items-center justify-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
+          <button type="button" data-dir="both" class="dir-btn px-2.5 py-1 rounded-lg font-bold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition">
+            ⇄ Beide
+          </button>
+          <button type="button" data-dir="f2d" id="dir-btn-f2d" class="dir-btn px-2.5 py-1 rounded-lg font-medium text-slate-600 dark:text-slate-300 transition">
+            🇫🇷 → 🇩🇪
+          </button>
+          <button type="button" data-dir="d2f" id="dir-btn-d2f" class="dir-btn px-2.5 py-1 rounded-lg font-medium text-slate-600 dark:text-slate-300 transition">
+            🇩🇪 → 🇫🇷
+          </button>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- HAUPTBEREICH: ENTWEDER STARTKARTE ODER LERNKARTE -->
+  <!-- HAUPTBEREICH -->
   <main id="app-main" class="flex-1 overflow-y-auto px-3 py-3 flex flex-col justify-between max-w-3xl w-full mx-auto gap-2.5">
-
-    <!-- STARTKARTE IM HAUPTBEREICH (Menü bleibt sichtbar!) -->
-    <section id="welcome-card" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 flex-1 flex flex-col items-center justify-center text-center gap-5 animate-pop">
-      <div class="w-28 h-28 rounded-[26px] bg-[#131642] border border-slate-200/15 shadow-xl flex items-center justify-center">
+    <!-- STARTKARTE IM HAUPTBEREICH (MENÜ BLEIBT SICHTBAR) -->
+    <div id="welcome-card" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 flex-1 flex flex-col items-center justify-center text-center gap-5">
+      <div class="w-28 h-28 rounded-3xl bg-[#131642] border border-slate-200/20 shadow-xl flex items-center justify-center">
         <svg viewBox="0 0 100 100" width="96" height="96" aria-label="SimpleV Logo">
           <use href="#simpleVEmblem" />
         </svg>
@@ -345,37 +334,31 @@
 
       <div class="flex flex-col items-center gap-1">
         <div class="inline-flex items-baseline justify-center select-none">
-          <span class="wordmark-simple text-slate-900 dark:text-white">Simple</span>
-          <span class="wordmark-v text-indigo-600 dark:text-indigo-400">V</span>
+          <span class="wordmark-simple text-slate-900 dark:text-white">Simple</span><span class="wordmark-v text-indigo-600 dark:text-indigo-400">V</span>
         </div>
-        <span class="text-xs font-medium tracking-wide text-slate-500 dark:text-slate-400">The Vocabulary App</span>
-        <span id="welcome-subject-hint" class="mt-1 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300">
-          🇫🇷 Französisch bereit
-        </span>
+        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">The Vocabulary App</span>
+        <span id="welcome-subject-hint" class="mt-1 text-xs font-semibold text-indigo-600 dark:text-indigo-300">🇫🇷 Französisch bereit</span>
       </div>
 
-      <button id="btn-welcome-play" type="button" class="px-9 py-3.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-base shadow-lg shadow-indigo-600/25 inline-flex items-center justify-center gap-2 transition active:scale-95">
-        <i data-lucide="play" class="w-5 h-5 fill-white shrink-0"></i>
+      <button id="btn-start-quiz" type="button" class="px-9 py-3.5 rounded-full bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-extrabold text-base shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2 transition">
+        <i data-lucide="play" class="w-5 h-5 fill-white"></i>
         <span>Play</span>
       </button>
-    </section>
+    </div>
 
-    <!-- LERNKARTE (erscheint nach Klick auf Play) -->
+    <!-- LERNKARTE -->
     <div id="study-card" class="hidden bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 flex-1 flex flex-col justify-between gap-3">
-      <div id="card-meta-row" class="flex flex-wrap items-center justify-between gap-2">
+      <div id="card-meta-row" class="flex items-center justify-between gap-2">
         <span id="card-direction-badge" class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
           🇫🇷 → 🇩🇪 Wähle die Bedeutung
         </span>
 
-        <div class="flex items-center gap-1.5">
-          <!-- Bearbeiten erst nach Beantwortung sichtbar -->
-          <button id="btn-edit-current-card" type="button" disabled title="Bearbeiten erst nach Antwort möglich" class="hidden p-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-indigo-600 dark:text-slate-400 transition">
-            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-          </button>
-        </div>
+        <button id="btn-edit-current-card" type="button" title="Vokabel bearbeiten (erst nach Antwort möglich)" class="hidden p-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-indigo-600 dark:text-slate-400 transition">
+          <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+        </button>
       </div>
 
-      <!-- Gesuchtes Wort + Vorlesen (Normal & Slow-Down Tacho mit Zeiger links + Pfeil nach unten, halbe Geschwindigkeit) -->
+      <!-- Gesuchtes Wort + Vorlesen (Normal & Slow-Down Tacho mit Zeiger links + Pfeil nach unten, 0.5x ohne Faktor-Text) -->
       <div class="my-auto py-1 flex flex-col items-center text-center gap-2">
         <div class="flex flex-wrap items-center justify-center gap-2">
           <h1 id="prompt-word" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white break-words">
@@ -428,7 +411,7 @@
       </div>
     </div>
 
-    <!-- UNTERE FEEDBACK- & AKTIONSLEISTE (nur im aktiven Quiz sichtbar) -->
+    <!-- UNTERE FEEDBACK- & AKTIONSLEISTE -->
     <div id="bottom-action-bar" class="hidden bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-3 shrink-0 flex flex-col gap-2">
       <div id="feedback-banner" class="flex items-center justify-between gap-2 px-1">
         <div class="flex flex-col">
@@ -486,11 +469,12 @@
         <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Oder eigene Sprache / eigenes Fach anlegen:</p>
         <div class="flex gap-2">
           <input id="custom-subj-flag" type="text" maxlength="4" value="🌍" class="w-14 text-center px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-lg" />
-          <input id="custom-subj-name" type="text" placeholder="z. B. Italienisch, Duolingo, Bio..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium" />
+          <input id="custom-subj-name" type="text" placeholder="z. B. Geografie, Italienisch, Bio..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium" />
         </div>
         <div>
           <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block mb-1">Aussprache-Stimme:</label>
           <select id="custom-subj-lang" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+            <option value="de-DE">Deutsch (de-DE)</option>
             <option value="fr-FR">Französisch (fr-FR)</option>
             <option value="en-GB">Englisch (en-GB)</option>
             <option value="ru-RU">Russisch (ru-RU)</option>
@@ -501,7 +485,6 @@
             <option value="pl-PL">Polnisch (pl-PL)</option>
             <option value="tr-TR">Türkisch (tr-TR)</option>
             <option value="ja-JP">Japanisch (ja-JP)</option>
-            <option value="de-DE">Deutsch (de-DE)</option>
           </select>
         </div>
         <button id="btn-create-custom-subject" type="button" class="w-full py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition">
@@ -511,7 +494,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 2: SCAN / IMPORT / MANUELL HINZUFÜGEN ==================== -->
+  <!-- ==================== MODAL 2: + SCAN / IMPORT / MANUELL HINZUFÜGEN ==================== -->
   <div id="modal-scan" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-lg w-full p-5 shadow-2xl flex flex-col gap-3.5 max-h-[92vh] overflow-y-auto animate-pop">
       <div class="flex items-center justify-between">
@@ -598,7 +581,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 3: VOKABELLISTE & BACKUP ==================== -->
+  <!-- ==================== MODAL 3: VOKABELLISTE, PAPIERKORB & BACKUP ==================== -->
   <div id="modal-list" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-xl w-full p-5 shadow-2xl flex flex-col gap-3 max-h-[90vh] animate-pop">
       <div class="flex items-center justify-between">
@@ -608,8 +591,27 @@
         </button>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <input id="vocab-search-input" type="text" placeholder="Vokabel suchen..." class="flex-1 min-w-[140px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+      <!-- Tabs: Aktive Liste vs. 30-Tage-Papierkorb -->
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl text-xs">
+        <button id="tab-list-active" type="button" class="py-1.5 px-3 rounded-xl font-bold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-xs transition">
+          Aktive Vokabeln
+        </button>
+        <button id="tab-list-trash" type="button" class="py-1.5 px-3 rounded-xl font-semibold text-slate-600 dark:text-slate-300 flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span>Papierkorb (<span id="trash-tab-count">0</span>)</span>
+        </button>
+      </div>
+
+      <!-- Suche, Sortierung & Backup-Buttons -->
+      <div id="list-toolbar" class="flex flex-wrap items-center gap-2">
+        <input id="vocab-search-input" type="text" placeholder="Vokabel suchen..." class="flex-1 min-w-[130px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+
+        <select id="vocab-sort-select" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+          <option value="default">Reihenfolge</option>
+          <option value="alpha">A → Z</option>
+          <option value="mastered">Gemeistert zuerst</option>
+          <option value="unlearned">Noch offen</option>
+        </select>
 
         <button id="btn-export-backup" type="button" class="px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center gap-1">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
@@ -618,7 +620,7 @@
 
         <label class="cursor-pointer px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-1">
           <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-          <span>Laden (JSON/CSV)</span>
+          <span>Laden</span>
           <input id="input-restore-backup" type="file" accept=".json,.csv,.txt,application/json,text/csv" class="hidden" />
         </label>
       </div>
@@ -657,6 +659,25 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL 5: SICHERHEITSABFRAGE VOR LÖSCHEN ==================== -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-sm w-full p-5 shadow-2xl flex flex-col gap-3.5 animate-pop">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <h3 id="confirm-modal-title" class="text-base font-extrabold">Wirklich löschen?</h3>
+      </div>
+      <p id="confirm-modal-text" class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+        Gelöschte Elemente werden 30 Tage im Papierkorb aufbewahrt.
+      </p>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="btn-confirm-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Abbrechen</button>
+        <button id="btn-confirm-ok" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs">Ja, löschen</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST BENACHRICHTIGUNG -->
   <div id="toast-message" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-lg pointer-events-none"></div>
 
@@ -664,27 +685,32 @@
   <div id="streak-milestone-overlay" class="hidden fixed top-1/2 left-1/2 z-40 pointer-events-none flex flex-col items-center justify-center">
     <div class="w-28 h-28 rounded-full bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 text-white shadow-2xl border-4 border-white/80 flex flex-col items-center justify-center">
       <span class="text-4xl leading-none">🔥</span>
-      <span id="streak-milestone-number" class="text-xl font-black mt-1">10</span>
+      <span id="streak-milestone-number" class="text-xl font-black mt-1">5</span>
     </div>
     <span id="streak-milestone-label" class="mt-2 px-3.5 py-1 rounded-full bg-slate-900/90 text-amber-300 text-xs font-extrabold shadow-lg">
-      🔥 10er Serie!
+      5er Serie!
     </span>
   </div>
 
-  <!-- ZENTRIERTES VOKABEL-GEMEISTERT OVERLAY (bleibt stehen bis "Okay" gedrückt wird) -->
+  <!-- VOKABEL GEMEISTERT OVERLAY (BLEIBT STEHEN BIS „OKAY“) -->
   <div id="vocab-mastered-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="px-6 py-6 rounded-3xl bg-gradient-to-br from-emerald-500 via-teal-500 to-indigo-600 text-white shadow-2xl border-4 border-white/85 flex flex-col items-center justify-center text-center max-w-sm w-full animate-pop">
-      <span class="text-5xl leading-none mb-2">🏅</span>
-      <span class="text-xl font-black tracking-tight">Vokabel gemeistert!</span>
-      <span id="vocab-mastered-word" class="text-base font-bold text-amber-200 mt-1.5 break-words"></span>
-      <p class="text-xs text-white/90 mt-2">Beide Richtungen 5× sicher gewusst!</p>
-      <button id="btn-close-mastered-overlay" type="button" class="mt-5 w-full py-3 px-6 rounded-2xl bg-white text-emerald-700 hover:bg-emerald-50 font-extrabold text-sm shadow-lg transition active:scale-95">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border-2 border-emerald-400 dark:border-emerald-500 max-w-sm w-full p-6 shadow-2xl flex flex-col items-center text-center gap-3.5 animate-pop">
+      <div class="w-20 h-20 rounded-full bg-gradient-to-br from-emerald-400 via-teal-500 to-amber-400 text-white shadow-lg border-4 border-white/80 flex items-center justify-center text-4xl">
+        🏅
+      </div>
+      <div class="flex flex-col gap-1">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Vokabel gemeistert!</span>
+        <h3 id="mastered-word-pair" class="text-lg font-extrabold text-slate-900 dark:text-white break-words">bonjour – hallo</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">In beiden Richtungen sicher gelernt.</p>
+      </div>
+      <button id="btn-mastered-ok" type="button" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-sm transition">
         Okay
       </button>
     </div>
   </div>
 
   <script>
+    // ==================== STARTER-VOKABELN ====================
     const STARTER_DECKS = {
       fr: {
         id: 'fr', name: 'Französisch', flag: '🇫🇷', langCode: 'fr-FR',
@@ -845,7 +871,10 @@
       }
     };
 
+    // ==================== STATE ====================
     const STORAGE_KEY = 'vokabelcoach_decks_v3';
+    const TRASH_KEY = 'simplev_trash_v1';
+    const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
     const LEGACY_STORAGE_KEYS = [
       'vokabelcoach_decks_v2', 'vokabelcoach_decks_v1', 'vokabelcoach_decks',
       'vokabel_decks_v2', 'vokabel_decks_v1', 'vokabel_decks',
@@ -857,6 +886,7 @@
     const LEGACY_API_KEYS = ['gemini_api_key', 'vokabelcoach_api_key', 'vocab_gemini_key'];
 
     let appState = { activeSubjectId: 'fr', subjects: {} };
+    let trashItems = [];
     let streak = 0;
     let currentMode = 'mix';
     let directionFilter = 'both';
@@ -866,52 +896,140 @@
     let selectedMcOption = null;
     let isCardAnswered = false;
     let isQuizStarted = false;
+    let listModalTab = 'active';
+    let listSortMode = 'default';
     let allowNativeKeyboardForRussian = false;
     let recognition = null;
     let isListening = false;
     let currentAudio = null;
+    let pendingConfirmCallback = null;
 
-    // ==================== SIMPLEV ICON & MANIFEST FÜR STARTBILDSCHIRM ====================
-    function buildSimpleVIconDataUrl(size = 192) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}">
+    // ==================== WEB AUDIO SOUNDS ====================
+    let sharedAudioCtx = null;
+    function getAudioCtx() {
+      if (!sharedAudioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) sharedAudioCtx = new Ctx();
+      }
+      if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume().catch(() => {});
+      }
+      return sharedAudioCtx;
+    }
+
+    function playSoundEffect(type) {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === 'tap') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.045);
+          gain.gain.setValueAtTime(0.055, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.055);
+        } else if (type === 'bing') {
+          [587.33, 880].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            const start = now + idx * 0.065;
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.09, start + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.42);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.45);
+          });
+        } else if (type === 'fanfare') {
+          const notes = [
+            { freq: 523.25, delay: 0.00, dur: 0.14 },
+            { freq: 659.25, delay: 0.11, dur: 0.14 },
+            { freq: 783.99, delay: 0.22, dur: 0.16 },
+            { freq: 1046.5, delay: 0.35, dur: 0.52 }
+          ];
+          notes.forEach(({ freq, delay, dur }) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            const start = now + delay;
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.085, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0008, start + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + dur + 0.03);
+          });
+        } else if (type === 'duedum') {
+          [329.63, 246.94].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            const start = now + idx * 0.12;
+            osc.frequency.setValueAtTime(freq, start);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.94, start + 0.22);
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.075, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.26);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.28);
+          });
+        }
+      } catch (e) {}
+    }
+
+    // ==================== SIMPLEV ICON & MANIFEST ====================
+    function buildSimpleVIconDataUrl() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="192" height="192">
         <rect width="100" height="100" rx="22" fill="#131642"/>
+        <path d="M 15.5 13.5 L 38.6 13.5 L 50.0 47.2 L 60.2 13.5 L 84.5 13.5 L 58.3 86.5 L 41.7 86.5 Z" fill="#ffffff" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
         <defs>
-          <clipPath id="svLeftClip"><path d="M21.5 22.8 L38.5 22.8 L49.6 54.5 L43.4 72.5 Z"/></clipPath>
-          <clipPath id="svUkClip"><path d="M61.5 22.8 L78.5 22.8 L72.3 40.5 L55.3 40.5 Z"/></clipPath>
-          <clipPath id="svFrClip"><path d="M54.3 43.3 L71.3 43.3 L65.5 59.8 L48.5 59.8 Z"/></clipPath>
-          <clipPath id="svRuClip"><path d="M47.5 62.6 L64.5 62.6 L59.4 77.2 L42.4 77.2 Z"/></clipPath>
+          <clipPath id="l"><path d="M 19.5 16.5 L 36.2 16.5 L 49.0 54.0 L 44.3 80.5 L 19.5 16.5 Z"/></clipPath>
+          <clipPath id="uk"><polygon points="62.2,16.5 80.5,16.5 73.1,36.2 55.5,36.2"/></clipPath>
+          <clipPath id="fr"><polygon points="54.2,39.8 71.8,39.8 64.4,59.5 47.4,59.5"/></clipPath>
+          <clipPath id="ru"><polygon points="46.2,63.1 63.1,63.1 55.6,83.5 47.2,83.5"/></clipPath>
         </defs>
-        <path d="M17.2 19.8 L40.6 19.8 L50 46.8 L59.4 19.8 L82.8 19.8 L61.5 80.2 L38.5 80.2 Z" fill="#ffffff" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"/>
-        <g clip-path="url(#svLeftClip)">
-          <rect x="18" y="21" width="35" height="18.5" fill="#0b0c10"/>
-          <rect x="18" y="39.5" width="35" height="17.5" fill="#dd0000"/>
-          <rect x="18" y="57" width="35" height="19" fill="#ffce00"/>
+        <g clip-path="url(#l)">
+          <rect x="14" y="14" width="40" height="22" fill="#111111"/>
+          <rect x="14" y="36" width="40" height="22" fill="#dd0000"/>
+          <rect x="14" y="58" width="40" height="26" fill="#ffce00"/>
         </g>
-        <g clip-path="url(#svUkClip)">
-          <rect x="53" y="21" width="28" height="21" fill="#012169"/>
-          <path d="M53 21 L81 42 M81 21 L53 42" stroke="#ffffff" stroke-width="3.6"/>
-          <path d="M53 21 L81 42 M81 21 L53 42" stroke="#c8102e" stroke-width="1.6"/>
-          <path d="M67 21 V42 M53 31.5 H81" stroke="#ffffff" stroke-width="5.2"/>
-          <path d="M67 21 V42 M53 31.5 H81" stroke="#c8102e" stroke-width="2.8"/>
+        <g clip-path="url(#uk)">
+          <rect x="54" y="15" width="29" height="23" fill="#012169"/>
+          <path d="M 54 15 L 83 38 M 83 15 L 54 38" stroke="#ffffff" stroke-width="4.4"/>
+          <path d="M 54 15 L 83 38 M 83 15 L 54 38" stroke="#c8102e" stroke-width="2.1"/>
+          <path d="M 68.2 15 V 38 M 54 26.4 H 83" stroke="#ffffff" stroke-width="5.6"/>
+          <path d="M 68.2 15 V 38 M 54 26.4 H 83" stroke="#c8102e" stroke-width="3.1"/>
         </g>
-        <g clip-path="url(#svFrClip)">
-          <rect x="47" y="42" width="8.5" height="19" fill="#1d4ed8"/>
-          <rect x="55.5" y="42" width="8.5" height="19" fill="#ffffff"/>
-          <rect x="64" y="42" width="9" height="19" fill="#dc2626"/>
+        <g clip-path="url(#fr)">
+          <polygon points="53,39 60.5,39 53.5,60 46,60" fill="#0055a4"/>
+          <polygon points="60.5,39 67.2,39 60.2,60 53.5,60" fill="#ffffff"/>
+          <polygon points="67.2,39 74,39 67,60 60.2,60" fill="#ef4135"/>
         </g>
-        <g clip-path="url(#svRuClip)">
-          <rect x="41" y="61.5" width="26" height="5.5" fill="#f8fafc"/>
-          <rect x="41" y="67" width="26" height="5.5" fill="#1d4ed8"/>
-          <rect x="41" y="72.5" width="26" height="6" fill="#dc2626"/>
+        <g clip-path="url(#ru)">
+          <rect x="45" y="62.5" width="22" height="7.2" fill="#ffffff"/>
+          <rect x="45" y="69.7" width="22" height="7.0" fill="#0039a6"/>
+          <rect x="45" y="76.7" width="22" height="8.0" fill="#d52b1e"/>
         </g>
-        <path d="M49.6 54.5 L42.4 77.2" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M54.5 41.9 L73.5 41.9 M47.8 61.2 L66.5 61.2" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
       </svg>`;
       return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     }
 
     function applySimpleVAppIcons() {
-      const iconUrl = buildSimpleVIconDataUrl(192);
+      const iconUrl = buildSimpleVIconDataUrl();
       let fav = document.querySelector('link[rel="icon"]');
       if (!fav) {
         fav = document.createElement('link');
@@ -934,8 +1052,8 @@
           short_name: 'SimpleV',
           start_url: './',
           display: 'standalone',
-          background_color: '#0f172a',
-          theme_color: '#11183a',
+          background_color: '#131642',
+          theme_color: '#131642',
           icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' }]
         };
         const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
@@ -947,116 +1065,6 @@
           document.head.appendChild(mLink);
         }
         mLink.href = manifestUrl;
-      } catch (e) {}
-    }
-
-    // ==================== WEB AUDIO SOUNDS (KLICK, BING, DÜDÜM) ====================
-    let sharedAudioCtx = null;
-    function ensureAudioContext() {
-      if (!sharedAudioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) sharedAudioCtx = new Ctx();
-      }
-      if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
-        sharedAudioCtx.resume().catch(() => {});
-      }
-      return sharedAudioCtx;
-    }
-
-    function playSoundEffect(kind) {
-      try {
-        const ctx = ensureAudioContext();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-
-        if (kind === 'click') {
-          // Moderner, weicher Holz-/Glas-Tap
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(620, now);
-          osc.frequency.exponentialRampToValueAtTime(340, now + 0.032);
-          gain.gain.setValueAtTime(0.05, now);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.035);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.04);
-        } else if (kind === 'bing') {
-          // Moderner, warmer Dur-Chime mit sanftem Ausklang
-          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            const start = now + idx * 0.055;
-            osc.frequency.setValueAtTime(freq, start);
-            gain.gain.setValueAtTime(0.001, start);
-            gain.gain.linearRampToValueAtTime(idx === 3 ? 0.09 : 0.065, start + 0.015);
-            gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.36);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(start);
-            osc.stop(start + 0.38);
-          });
-        } else if (kind === 'duedum') {
-          // Moderner, gedämpfter Abwärts-Impuls (kein schrilles Sägezahn-Geräusch)
-          const notes = [329.63, 246.94];
-          notes.forEach((freq, idx) => {
-            const osc = ctx.createOscillator();
-            const filter = ctx.createBiquadFilter();
-            const gain = ctx.createGain();
-            osc.type = 'triangle';
-            filter.type = 'lowpass';
-            filter.frequency.setValueAtTime(520, now);
-            const start = now + idx * 0.12;
-            osc.frequency.setValueAtTime(freq, start);
-            osc.frequency.exponentialRampToValueAtTime(freq * 0.92, start + 0.22);
-            gain.gain.setValueAtTime(0.001, start);
-            gain.gain.linearRampToValueAtTime(0.09, start + 0.015);
-            gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.26);
-            osc.connect(filter);
-            filter.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(start);
-            osc.stop(start + 0.28);
-          });
-        } else if (kind === 'fanfare') {
-          // Dezente, warme Mini-Fanfare (Tü-tü-tüüü!) beim Erreichen eines Streak-Meilensteins
-          const notes = [
-            { freq: 523.25, delay: 0.00, dur: 0.12, vol: 0.055 }, // C5
-            { freq: 659.25, delay: 0.11, dur: 0.12, vol: 0.060 }, // E5
-            { freq: 783.99, delay: 0.22, dur: 0.42, vol: 0.075 }  // G5 (gehalten)
-          ];
-          notes.forEach(n => {
-            const osc = ctx.createOscillator();
-            const overtone = ctx.createOscillator();
-            const filter = ctx.createBiquadFilter();
-            const gain = ctx.createGain();
-
-            osc.type = 'triangle';
-            overtone.type = 'sine';
-            filter.type = 'lowpass';
-            filter.frequency.setValueAtTime(1600, now + n.delay);
-
-            const start = now + n.delay;
-            osc.frequency.setValueAtTime(n.freq, start);
-            overtone.frequency.setValueAtTime(n.freq * 2, start);
-
-            gain.gain.setValueAtTime(0.001, start);
-            gain.gain.linearRampToValueAtTime(n.vol, start + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.0008, start + n.dur + 0.06);
-
-            osc.connect(filter);
-            overtone.connect(filter);
-            filter.connect(gain);
-            gain.connect(ctx.destination);
-
-            osc.start(start);
-            overtone.start(start);
-            osc.stop(start + n.dur + 0.08);
-            overtone.stop(start + n.dur + 0.08);
-          });
-        }
       } catch (e) {}
     }
 
@@ -1075,6 +1083,14 @@
       el.classList.remove('hidden');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function openConfirmModal(title, text, onConfirm) {
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-text').textContent = text;
+      pendingConfirmCallback = onConfirm;
+      document.getElementById('modal-confirm')?.classList.remove('hidden');
+      refreshIcons();
     }
 
     function getActiveSubject() {
@@ -1099,26 +1115,31 @@
       };
     }
 
-    function setQuizActiveState(active) {
-      isQuizStarted = active;
-      const topHeader = document.getElementById('top-header-bar');
-      const quizStreakBar = document.getElementById('quiz-only-streak-bar');
+    function updateWelcomeHint() {
+      const subj = getActiveSubject();
+      const hint = document.getElementById('welcome-subject-hint');
+      if (hint && subj) {
+        hint.textContent = `${subj.flag || '📘'} ${subj.name} (${(subj.cards || []).length} Vokabeln)`;
+      }
+    }
+
+    function setQuizRunningUI(running) {
+      isQuizStarted = running;
+      const header = document.getElementById('top-header-bar');
+      const quizBar = document.getElementById('quiz-only-streak-bar');
       const welcomeCard = document.getElementById('welcome-card');
       const studyCard = document.getElementById('study-card');
       const bottomBar = document.getElementById('bottom-action-bar');
 
-      if (active) {
-        topHeader?.classList.add('hidden');
-        quizStreakBar?.classList.remove('hidden');
+      if (running) {
+        header?.classList.add('hidden');
+        quizBar?.classList.remove('hidden');
         welcomeCard?.classList.add('hidden');
         studyCard?.classList.remove('hidden');
         bottomBar?.classList.remove('hidden');
-        loadNextCard();
       } else {
-        stopCurrentAudio();
-        stopSpeechRecognition();
-        quizStreakBar?.classList.add('hidden');
-        topHeader?.classList.remove('hidden');
+        quizBar?.classList.add('hidden');
+        header?.classList.remove('hidden');
         studyCard?.classList.add('hidden');
         bottomBar?.classList.add('hidden');
         welcomeCard?.classList.remove('hidden');
@@ -1127,23 +1148,12 @@
       refreshIcons();
     }
 
-    function updateWelcomeHint() {
-      const subj = getActiveSubject();
-      const hintEl = document.getElementById('welcome-subject-hint');
-      if (hintEl && subj) {
-        hintEl.textContent = `${subj.flag || '🌐'} ${subj.name} (${(subj.cards || []).length} Vokabeln)`;
-      }
-    }
-
     function updateEditButtonState() {
       const editBtn = document.getElementById('btn-edit-current-card');
       if (!editBtn) return;
       if (isCardAnswered && currentCard) {
         editBtn.classList.remove('hidden');
-        editBtn.disabled = false;
-        editBtn.title = 'Vokabel bearbeiten';
       } else {
-        editBtn.disabled = true;
         editBtn.classList.add('hidden');
       }
     }
@@ -1158,11 +1168,101 @@
       });
     }
 
-    // ==================== PERSISTENZ ====================
+    // ==================== PERSISTENZ & 30-TAGE-PAPIERKORB ====================
+    function loadTrash() {
+      try {
+        const raw = localStorage.getItem(TRASH_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        const cutoff = Date.now() - THIRTY_DAYS_MS;
+        trashItems = Array.isArray(parsed)
+          ? parsed.filter(item => (item.deletedAt || 0) >= cutoff)
+          : [];
+        saveTrash();
+      } catch (e) {
+        trashItems = [];
+      }
+    }
+
+    function saveTrash() {
+      try {
+        localStorage.setItem(TRASH_KEY, JSON.stringify(trashItems));
+      } catch (e) {}
+      updateTrashIndicators();
+    }
+
+    function updateTrashIndicators() {
+      const dot = document.getElementById('trash-dot');
+      const tabCount = document.getElementById('trash-tab-count');
+      if (dot) dot.classList.toggle('hidden', trashItems.length === 0);
+      if (tabCount) tabCount.textContent = String(trashItems.length);
+    }
+
+    function moveSubjectToTrash(subj) {
+      if (!subj) return;
+      trashItems.unshift({
+        trashId: `tr_subj_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        type: 'subject',
+        deletedAt: Date.now(),
+        subject: JSON.parse(JSON.stringify(subj))
+      });
+      saveTrash();
+    }
+
+    function moveCardsToTrash(cards, subjectId, subjectName, subjectFlag) {
+      if (!cards || cards.length === 0) return;
+      const now = Date.now();
+      cards.forEach((c, i) => {
+        trashItems.unshift({
+          trashId: `tr_card_${now}_${i}_${Math.random().toString(36).slice(2, 6)}`,
+          type: 'card',
+          deletedAt: now,
+          subjectId,
+          subjectName,
+          subjectFlag,
+          card: JSON.parse(JSON.stringify(c))
+        });
+      });
+      saveTrash();
+    }
+
+    function restoreFromTrash(trashId) {
+      const idx = trashItems.findIndex(t => t.trashId === trashId);
+      if (idx === -1) return;
+      const entry = trashItems[idx];
+
+      if (entry.type === 'subject' && entry.subject) {
+        const s = entry.subject;
+        const targetId = appState.subjects[s.id] ? `${s.id}_${Date.now().toString(36)}` : s.id;
+        s.id = targetId;
+        appState.subjects[targetId] = s;
+        appState.activeSubjectId = targetId;
+        trashItems.splice(idx, 1);
+        saveAllDecks();
+        saveTrash();
+        renderSubjectTabs();
+        updateDirectionLabels();
+        updateCounters();
+        updateWelcomeHint();
+        showToast(`Fach „${s.name}“ wiederhergestellt`);
+      } else if (entry.type === 'card' && entry.card) {
+        const targetSubj = appState.subjects[entry.subjectId] || getActiveSubject();
+        if (targetSubj) {
+          targetSubj.cards.unshift(entry.card);
+          trashItems.splice(idx, 1);
+          saveAllDecks();
+          saveTrash();
+          updateCounters();
+          updateWelcomeHint();
+          showToast(`„${entry.card.foreign}“ wiederhergestellt`);
+        }
+      }
+      renderVocabListModal(document.getElementById('vocab-search-input')?.value || '');
+    }
+
     function mirrorToIndexedDB(payload) {
       try {
         if (!window.indexedDB) return;
-        const req = indexedDB.open('VokabelCoachBackupDB', 1);
+        const req = indexedDB.open('VokabelCoachBackupDB', 2);
         req.onupgradeneeded = () => {
           const db = req.result;
           if (!db.objectStoreNames.contains('state')) {
@@ -1171,6 +1271,7 @@
         };
         req.onsuccess = () => {
           const db = req.result;
+          if (!db.objectStoreNames.contains('state')) return;
           const tx = db.transaction('state', 'readwrite');
           tx.objectStore('state').put(payload, 'latest');
         };
@@ -1316,10 +1417,10 @@
       const updateFsIcon = () => {
         const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
         const icon = document.getElementById('fullscreen-icon');
-        const label = document.getElementById('fullscreen-label');
-        if (icon) icon.setAttribute('data-lucide', isFs ? 'minimize-2' : 'maximize-2');
-        if (label) label.textContent = isFs ? 'Verlassen' : 'Vollbild';
-        refreshIcons();
+        if (icon) {
+          icon.setAttribute('data-lucide', isFs ? 'minimize-2' : 'maximize-2');
+          refreshIcons();
+        }
       };
       document.addEventListener('fullscreenchange', updateFsIcon);
       document.addEventListener('webkitfullscreenchange', updateFsIcon);
@@ -1410,22 +1511,65 @@
       }
     }
 
-    // ==================== FÄCHER & KOPFZEILE RENDERN ====================
+    // ==================== FÄCHER-DROPDOWN & ZÄHLER RENDERN ====================
+    function closeSubjectDropdown() {
+      const menu = document.getElementById('subject-dropdown-menu');
+      const btn = document.getElementById('btn-subject-dropdown');
+      const chev = document.getElementById('subject-dropdown-chevron');
+      if (menu) menu.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      if (chev) chev.classList.remove('rotate-180');
+    }
+
+    function toggleSubjectDropdown() {
+      const menu = document.getElementById('subject-dropdown-menu');
+      const btn = document.getElementById('btn-subject-dropdown');
+      const chev = document.getElementById('subject-dropdown-chevron');
+      if (!menu) return;
+      const willOpen = menu.classList.contains('hidden');
+      if (willOpen) {
+        menu.classList.remove('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+        if (chev) chev.classList.add('rotate-180');
+      } else {
+        closeSubjectDropdown();
+      }
+    }
+
     function renderSubjectTabs() {
       const container = document.getElementById('subject-tabs');
+      const activeSubj = getActiveSubject();
+      const flagEl = document.getElementById('active-subject-flag');
+      const nameEl = document.getElementById('active-subject-name');
+      if (flagEl && activeSubj) flagEl.textContent = activeSubj.flag || '📘';
+      if (nameEl && activeSubj) nameEl.textContent = activeSubj.name || 'Fach';
+
       if (!container) return;
       container.innerHTML = '';
       Object.values(appState.subjects).forEach(subj => {
         const isActive = subj.id === appState.activeSubjectId;
+        const count = (subj.cards || []).length;
         const btn = document.createElement('button');
         btn.type = 'button';
+        btn.setAttribute('role', 'option');
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
         btn.className = isActive
-          ? 'px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold flex items-center gap-1.5 shrink-0 shadow-xs transition'
-          : 'px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 shrink-0 transition';
-        btn.innerHTML = `<span>${escapeHtml(subj.flag || '📘')}</span><span>${escapeHtml(subj.name)}</span>`;
+          ? 'w-full px-3 py-2.5 bg-indigo-50/90 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-200 text-xs font-bold flex items-center justify-between gap-2 text-left transition'
+          : 'w-full px-3 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-between gap-2 text-left transition';
+        btn.innerHTML = `
+          <span class="flex items-center gap-2 min-w-0">
+            <span class="text-base leading-none shrink-0">${escapeHtml(subj.flag || '📘')}</span>
+            <span class="truncate">${escapeHtml(subj.name)}</span>
+          </span>
+          <span class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">${count}</span>
+            ${isActive ? '<i data-lucide="check" class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400"></i>' : ''}
+          </span>
+        `;
         btn.addEventListener('click', () => {
           appState.activeSubjectId = subj.id;
           saveAllDecks();
+          closeSubjectDropdown();
           renderSubjectTabs();
           updateDirectionLabels();
           updateCounters();
@@ -1434,6 +1578,7 @@
         });
         container.appendChild(btn);
       });
+      refreshIcons();
     }
 
     function updateDirectionLabels() {
@@ -1450,20 +1595,24 @@
       const cards = subj?.cards || [];
       const mastered = cards.filter(c => (c.scoreF2D || 0) >= 5 && (c.scoreD2F || 0) >= 5).length;
 
-      const masteredEl = document.getElementById('learned-counter');
-      const streakEl = document.getElementById('streak-counter');
-      const streakBadge = document.getElementById('streak-badge');
-      const flameIcon = document.getElementById('streak-flame-icon');
+      const learnedEl = document.getElementById('learned-counter');
+      if (learnedEl) learnedEl.textContent = String(mastered);
 
-      const quizStreakEl = document.getElementById('quiz-streak-counter');
-      const quizStreakBadge = document.getElementById('quiz-streak-badge');
-      const quizFlameIcon = document.getElementById('quiz-streak-flame-icon');
+      const pairs = [
+        {
+          el: document.getElementById('streak-counter'),
+          badge: document.getElementById('streak-badge'),
+          flame: document.getElementById('streak-flame-icon')
+        },
+        {
+          el: document.getElementById('quiz-streak-counter'),
+          badge: document.getElementById('quiz-streak-badge'),
+          flame: document.getElementById('quiz-streak-flame-icon')
+        }
+      ];
 
-      if (masteredEl) masteredEl.textContent = String(mastered);
-      if (streakEl) streakEl.textContent = String(streak);
-      if (quizStreakEl) quizStreakEl.textContent = String(streak);
-
-      const applyFlameStyle = (badge, flame) => {
+      pairs.forEach(({ el, badge, flame }) => {
+        if (el) el.textContent = String(streak);
         if (!badge || !flame) return;
         flame.classList.toggle('flame-icon-hot', streak >= 10);
         if (streak >= 50) {
@@ -1479,17 +1628,14 @@
           badge.className = 'w-11 h-11 rounded-full bg-gradient-to-br from-amber-100 via-orange-100 to-amber-200 dark:from-amber-950 dark:via-orange-950 dark:to-amber-900 border-2 border-amber-400 dark:border-amber-600 text-amber-800 dark:text-amber-200 shadow-xs flex flex-col items-center justify-center leading-none transition-all duration-300';
           flame.className = 'w-4 h-4 text-orange-500 fill-orange-500';
         }
-      };
-
-      applyFlameStyle(streakBadge, flameIcon);
-      applyFlameStyle(quizStreakBadge, quizFlameIcon);
+      });
     }
 
     let milestoneTimer = null;
     function triggerStreakFlareIfMilestone(currentStreak) {
       const milestones = [5, 10, 20, 30, 50, 75, 100, 150, 200];
       const isMilestone = milestones.includes(currentStreak) || (currentStreak > 100 && currentStreak % 50 === 0);
-      if (!isMilestone) return false;
+      if (!isMilestone) return;
 
       playSoundEffect('fanfare');
 
@@ -1520,21 +1666,16 @@
           overlay.classList.remove('milestone-burst-anim');
         }, 1450);
       }
-      return true;
     }
 
-    let masteredOverlayTimer = null;
-    function triggerVocabMasteredCelebration(card, playFanfareSound = true) {
+    function triggerVocabMasteredCelebration(card) {
       if (!card) return;
-      if (playFanfareSound) {
-        playSoundEffect('fanfare');
-      }
+      playSoundEffect('fanfare');
       const overlay = document.getElementById('vocab-mastered-overlay');
-      const wordEl = document.getElementById('vocab-mastered-word');
-      if (overlay && wordEl) {
-        wordEl.textContent = `„${card.foreign}“ = „${card.german}“`;
+      const pairEl = document.getElementById('mastered-word-pair');
+      if (pairEl) pairEl.textContent = `${card.foreign} – ${card.german}`;
+      if (overlay) {
         overlay.classList.remove('hidden');
-        document.getElementById('btn-close-mastered-overlay')?.focus();
       }
     }
 
@@ -1608,7 +1749,7 @@
         isCardAnswered = false;
         updateEditButtonState();
         document.getElementById('prompt-word').textContent = 'Noch keine Vokabeln';
-        document.getElementById('card-direction-badge').textContent = 'Tippe im Menü auf „+ Scan“';
+        document.getElementById('card-direction-badge').textContent = 'Öffne oben „Menü“ → „+ Scan“';
         document.getElementById('area-mc').innerHTML = '';
         document.getElementById('area-mc').classList.remove('hidden');
         document.getElementById('area-type').classList.add('hidden');
@@ -1707,7 +1848,7 @@
         `;
         btn.addEventListener('click', () => {
           if (isCardAnswered) return;
-          playSoundEffect('click');
+          playSoundEffect('tap');
           selectedMcOption = optText;
           document.querySelectorAll('.mc-option-btn').forEach(b => {
             b.className = 'mc-option-btn w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/70 text-left flex items-center gap-3 transition';
@@ -1718,6 +1859,7 @@
       });
     }
 
+    // ==================== EINTIPPEN & KYRILLISCHE / AKZENT-TASTATUR ====================
     const CYRILLIC_ROWS = [
       ['й', 'ц', 'у', 'к', 'е', 'н', 'г', 'ш', 'щ', 'з', 'х'],
       ['ф', 'ы', 'в', 'а', 'п', 'р', 'о', 'л', 'д', 'ж', 'э'],
@@ -1833,6 +1975,7 @@
       });
     }
 
+    // ==================== KULANTE ANTWORTPRÜFUNG ====================
     function stripDiacritics(str) {
       return str
         .normalize('NFD')
@@ -2063,8 +2206,7 @@
         return;
       }
 
-      playSoundEffect('click');
-
+      playSoundEffect('tap');
       const isF2D = currentDirection === 'f2d';
       const solution = isF2D ? currentCard.german : currentCard.foreign;
 
@@ -2099,7 +2241,6 @@
         loadNextCard();
         return;
       }
-      playSoundEffect('click');
       finalizeCardAnswer(false, '', 'Übersprungen');
     }
 
@@ -2116,27 +2257,28 @@
 
       if (correct) {
         streak += 1;
-        playSoundEffect('bing');
         if (isF2D) currentCard.scoreF2D = Math.min(5, (currentCard.scoreF2D || 0) + 1);
         else currentCard.scoreD2F = Math.min(5, (currentCard.scoreD2F || 0) + 1);
       } else {
         streak = 0;
-        playSoundEffect('duedum');
         currentCard.wrongCount = (currentCard.wrongCount || 0) + 1;
         if (isF2D) currentCard.scoreF2D = Math.max(0, (currentCard.scoreF2D || 0) - 1);
         else currentCard.scoreD2F = Math.max(0, (currentCard.scoreD2F || 0) - 1);
       }
 
       const isNowMastered = (currentCard.scoreF2D || 0) >= 5 && (currentCard.scoreD2F || 0) >= 5;
-      const newlyMastered = correct && !wasAlreadyMastered && isNowMastered;
+      const justMastered = correct && !wasAlreadyMastered && isNowMastered;
 
       saveAllDecks();
       updateCounters();
-      if (correct) {
-        const milestoneTriggered = triggerStreakFlareIfMilestone(streak);
-        if (newlyMastered) {
-          triggerVocabMasteredCelebration(currentCard, !milestoneTriggered);
-        }
+
+      if (justMastered) {
+        triggerVocabMasteredCelebration(currentCard);
+      } else if (correct) {
+        playSoundEffect('bing');
+        triggerStreakFlareIfMilestone(streak);
+      } else {
+        playSoundEffect('duedum');
       }
 
       let matchedMcBtn = null;
@@ -2199,11 +2341,13 @@
     // ==================== KI-SCANNER & CSV / LISTEN-IMPORT ====================
     function addPairsToActiveSubject(pairs, replaceExisting = false) {
       const subj = getActiveSubject();
-      if (!subj) return 0;
-      if (replaceExisting) {
+      if (!subj) return { added: 0, skipped: 0 };
+      if (replaceExisting && subj.cards.length > 0) {
+        moveCardsToTrash(subj.cards, subj.id, subj.name, subj.flag);
         subj.cards = [];
       }
       let added = 0;
+      let skipped = 0;
       pairs.forEach(([foreign, german], idx) => {
         const f = String(foreign || '').trim();
         const g = String(german || '').trim();
@@ -2221,13 +2365,16 @@
             wrongCount: 0
           });
           added++;
+        } else {
+          skipped++;
         }
       });
       saveAllDecks();
+      renderSubjectTabs();
       updateCounters();
       updateWelcomeHint();
-      if (isQuizStarted && (replaceExisting || !currentCard)) loadNextCard();
-      return added;
+      if (replaceExisting || !currentCard) loadNextCard();
+      return { added, skipped };
     }
 
     function parseCsvLine(line, delimiter) {
@@ -2384,9 +2531,12 @@
         const items = JSON.parse(jsonMatch[0]);
         const pairs = items.map(it => [it.foreign, it.german]);
         const replaceExisting = Boolean(document.getElementById('chk-replace-existing')?.checked);
-        const count = addPairsToActiveSubject(pairs, replaceExisting);
-        if (statusEl) statusEl.textContent = `${count} neue Vokabeln erfolgreich übernommen!`;
-        showToast(`${count} Vokabeln hinzugefügt`);
+        const { added, skipped } = addPairsToActiveSubject(pairs, replaceExisting);
+        const info = skipped > 0
+          ? `${added} neue Vokabeln übernommen (${skipped} bereits vorhanden).`
+          : `${added} neue Vokabeln erfolgreich übernommen!`;
+        if (statusEl) statusEl.textContent = info;
+        showToast(`${added} Vokabeln hinzugefügt`);
       } catch (err) {
         if (statusEl) {
           statusEl.textContent = `Fehler beim Scannen: ${err?.message || 'Unbekannter Fehler'}`;
@@ -2394,19 +2544,94 @@
       }
     }
 
-    // ==================== VOKABELLISTE, INLINE-EDITOR & BACKUP ====================
+    // ==================== VOKABELLISTE, PAPIERKORB & BACKUP ====================
     function renderVocabListModal(filterText = '') {
       const subj = getActiveSubject();
       const container = document.getElementById('vocab-list-container');
       const titleEl = document.getElementById('vocab-list-title');
       const countEl = document.getElementById('vocab-list-count');
+      const clearBtn = document.getElementById('btn-clear-deck');
+      const toolbar = document.getElementById('list-toolbar');
+      const tabActive = document.getElementById('tab-list-active');
+      const tabTrash = document.getElementById('tab-list-trash');
       if (!subj || !container) return;
 
-      if (titleEl) titleEl.textContent = `${subj.flag} ${subj.name} – Vokabelliste`;
+      updateTrashIndicators();
       const q = filterText.trim().toLowerCase();
-      const cards = (subj.cards || []).filter(c =>
+
+      if (listModalTab === 'trash') {
+        if (titleEl) titleEl.textContent = 'Papierkorb (30 Tage)';
+        if (toolbar) toolbar.classList.add('hidden');
+        if (tabActive) tabActive.className = 'py-1.5 px-3 rounded-xl font-semibold text-slate-600 dark:text-slate-300 transition';
+        if (tabTrash) tabTrash.className = 'py-1.5 px-3 rounded-xl font-bold bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-300 shadow-xs flex items-center justify-center gap-1.5 transition';
+        if (clearBtn) {
+          clearBtn.textContent = 'Papierkorb endgültig leeren';
+          clearBtn.classList.toggle('hidden', trashItems.length === 0);
+        }
+        if (countEl) countEl.textContent = `${trashItems.length} Elemente (werden nach 30 Tagen entfernt)`;
+
+        container.innerHTML = '';
+        if (trashItems.length === 0) {
+          container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Der Papierkorb ist leer.</div>`;
+          return;
+        }
+
+        trashItems.forEach(item => {
+          const daysLeft = Math.max(1, Math.ceil(((item.deletedAt + THIRTY_DAYS_MS) - Date.now()) / (24 * 60 * 60 * 1000)));
+          const row = document.createElement('div');
+          row.className = 'px-3.5 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50 dark:hover:bg-slate-800/50';
+          if (item.type === 'subject') {
+            row.innerHTML = `
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHtml(item.subject.flag)} Fach: ${escapeHtml(item.subject.name)}</div>
+                <p class="text-xs text-slate-500">${(item.subject.cards || []).length} Vokabeln · noch ${daysLeft} Tage</p>
+              </div>
+              <button type="button" class="btn-restore-trash px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold shrink-0">
+                Wiederherstellen
+              </button>
+            `;
+          } else {
+            row.innerHTML = `
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHtml(item.card.foreign)}</div>
+                <p class="text-xs text-slate-500 truncate">${escapeHtml(item.card.german)} · ${escapeHtml(item.subjectFlag || '')} ${escapeHtml(item.subjectName || '')} · noch ${daysLeft} Tage</p>
+              </div>
+              <button type="button" class="btn-restore-trash px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold shrink-0">
+                Wiederherstellen
+              </button>
+            `;
+          }
+          row.querySelector('.btn-restore-trash').addEventListener('click', () => restoreFromTrash(item.trashId));
+          container.appendChild(row);
+        });
+        refreshIcons();
+        return;
+      }
+
+      if (titleEl) titleEl.textContent = `${subj.flag} ${subj.name} – Vokabelliste`;
+      if (toolbar) toolbar.classList.remove('hidden');
+      if (tabActive) tabActive.className = 'py-1.5 px-3 rounded-xl font-bold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-xs transition';
+      if (tabTrash) tabTrash.className = 'py-1.5 px-3 rounded-xl font-semibold text-slate-600 dark:text-slate-300 flex items-center justify-center gap-1.5 transition';
+      if (clearBtn) {
+        clearBtn.textContent = 'Alle Vokabeln im Fach löschen';
+        clearBtn.classList.toggle('hidden', (subj.cards || []).length === 0);
+      }
+
+      let cards = (subj.cards || []).filter(c =>
         !q || c.foreign.toLowerCase().includes(q) || c.german.toLowerCase().includes(q)
       );
+
+      if (listSortMode === 'alpha') {
+        cards = [...cards].sort((a, b) => a.foreign.localeCompare(b.foreign, 'de'));
+      } else if (listSortMode === 'mastered') {
+        cards = [...cards].sort((a, b) => {
+          const mA = (a.scoreF2D >= 5 && a.scoreD2F >= 5) ? 1 : 0;
+          const mB = (b.scoreF2D >= 5 && b.scoreD2F >= 5) ? 1 : 0;
+          return mB - mA;
+        });
+      } else if (listSortMode === 'unlearned') {
+        cards = [...cards].sort((a, b) => ((a.scoreF2D || 0) + (a.scoreD2F || 0)) - ((b.scoreF2D || 0) + (b.scoreD2F || 0)));
+      }
 
       if (countEl) countEl.textContent = `${cards.length} von ${subj.cards.length} Vokabeln`;
       container.innerHTML = '';
@@ -2433,19 +2658,28 @@
             <button type="button" class="btn-row-edit p-1.5 rounded-lg text-slate-400 hover:text-indigo-600" title="Bearbeiten">
               <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
             </button>
-            <button type="button" class="btn-row-delete p-1.5 rounded-lg text-slate-400 hover:text-rose-600" title="Löschen">
+            <button type="button" class="btn-row-delete p-1.5 rounded-lg text-slate-400 hover:text-rose-600" title="In den Papierkorb">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
             </button>
           </div>
         `;
         row.querySelector('.btn-row-edit').addEventListener('click', () => openEditCardModal(card));
         row.querySelector('.btn-row-delete').addEventListener('click', () => {
-          subj.cards = subj.cards.filter(c => c.id !== card.id);
-          saveAllDecks();
-          updateCounters();
-          updateWelcomeHint();
-          renderVocabListModal(document.getElementById('vocab-search-input')?.value || '');
-          if (isQuizStarted && currentCard && currentCard.id === card.id) loadNextCard();
+          openConfirmModal(
+            'Vokabel löschen?',
+            `Möchtest du „${card.foreign}“ wirklich löschen? Sie bleibt 30 Tage im Papierkorb.`,
+            () => {
+              moveCardsToTrash([card], subj.id, subj.name, subj.flag);
+              subj.cards = subj.cards.filter(c => c.id !== card.id);
+              saveAllDecks();
+              renderSubjectTabs();
+              updateCounters();
+              updateWelcomeHint();
+              renderVocabListModal(document.getElementById('vocab-search-input')?.value || '');
+              if (currentCard && currentCard.id === card.id) loadNextCard();
+              showToast('In den Papierkorb verschoben');
+            }
+          );
         });
         container.appendChild(row);
       });
@@ -2464,7 +2698,8 @@
       const payload = {
         exportedAt: new Date().toISOString(),
         streak,
-        appState
+        appState,
+        trashItems
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -2480,21 +2715,42 @@
 
     // ==================== EVENT-LISTENER & START ====================
     function bindAllEvents() {
-      // Startkarte Play -> Quiz startet, Menüleiste blendet aus (nur Flamme bleibt)
-      document.getElementById('btn-welcome-play')?.addEventListener('click', () => {
-        setQuizActiveState(true);
+      // Sicherheitsabfrage Modal Buttons
+      document.getElementById('btn-confirm-cancel')?.addEventListener('click', () => {
+        pendingConfirmCallback = null;
+        document.getElementById('modal-confirm')?.classList.add('hidden');
       });
 
-      // Zurück zur Startkarte / Menü wieder einblenden
+      document.getElementById('btn-confirm-ok')?.addEventListener('click', () => {
+        const cb = pendingConfirmCallback;
+        pendingConfirmCallback = null;
+        document.getElementById('modal-confirm')?.classList.add('hidden');
+        if (typeof cb === 'function') cb();
+      });
+
+      // Play-Button auf Startkarte -> Quiz starten & 3-Zeilen-Menü ausblenden
+      document.getElementById('btn-start-quiz')?.addEventListener('click', () => {
+        playSoundEffect('tap');
+        setQuizRunningUI(true);
+        loadNextCard();
+      });
+
+      // Menü-Button im Quiz -> 3-Zeilen-Menü wieder einblenden
+      document.getElementById('btn-show-menu')?.addEventListener('click', () => {
+        stopCurrentAudio();
+        stopSpeechRecognition();
+        setQuizRunningUI(false);
+      });
+
+      // Kleines V-Logo oben links -> Startkarte im Hauptbereich zeigen
       document.getElementById('btn-go-welcome')?.addEventListener('click', () => {
-        setQuizActiveState(false);
+        stopCurrentAudio();
+        stopSpeechRecognition();
+        setQuizRunningUI(false);
       });
 
-      document.getElementById('btn-exit-quiz')?.addEventListener('click', () => {
-        setQuizActiveState(false);
-      });
-
-      document.getElementById('btn-close-mastered-overlay')?.addEventListener('click', () => {
+      // Vokabel gemeistert Pop-up mit Okay schließen
+      document.getElementById('btn-mastered-ok')?.addEventListener('click', () => {
         document.getElementById('vocab-mastered-overlay')?.classList.add('hidden');
       });
 
@@ -2508,26 +2764,53 @@
       document.getElementById('btn-toggle-dark')?.addEventListener('click', toggleDarkMode);
       document.getElementById('btn-toggle-fullscreen')?.addEventListener('click', toggleFullscreen);
 
+      // Fächer-Dropdown öffnen/schließen
+      document.getElementById('btn-subject-dropdown')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleSubjectDropdown();
+      });
+
+      document.getElementById('btn-dropdown-add-subject')?.addEventListener('click', () => {
+        closeSubjectDropdown();
+        document.getElementById('modal-subject')?.classList.remove('hidden');
+      });
+
+      document.addEventListener('click', (e) => {
+        const wrapper = document.getElementById('subject-dropdown-wrapper');
+        if (wrapper && !wrapper.contains(e.target)) {
+          closeSubjectDropdown();
+        }
+      });
+
       document.getElementById('btn-open-subject-modal')?.addEventListener('click', () => {
+        closeSubjectDropdown();
         document.getElementById('modal-subject')?.classList.remove('hidden');
       });
 
       document.getElementById('btn-delete-active-subject')?.addEventListener('click', () => {
+        closeSubjectDropdown();
         const keys = Object.keys(appState.subjects);
         if (keys.length <= 1) {
           showToast('Mindestens ein Fach muss erhalten bleiben');
           return;
         }
         const subj = getActiveSubject();
-        delete appState.subjects[subj.id];
-        appState.activeSubjectId = Object.keys(appState.subjects)[0];
-        saveAllDecks();
-        renderSubjectTabs();
-        updateDirectionLabels();
-        updateCounters();
-        updateWelcomeHint();
-        if (isQuizStarted) loadNextCard();
-        showToast(`Fach „${subj.name}“ gelöscht`);
+        openConfirmModal(
+          `Fach „${subj.name}“ löschen?`,
+          `Alle ${(subj.cards || []).length} Vokabeln in diesem Fach werden zusammen mit dem Fach 30 Tage im Papierkorb gespeichert.`,
+          () => {
+            moveSubjectToTrash(subj);
+            delete appState.subjects[subj.id];
+            appState.activeSubjectId = Object.keys(appState.subjects)[0];
+            saveAllDecks();
+            renderSubjectTabs();
+            updateDirectionLabels();
+            updateCounters();
+            updateWelcomeHint();
+            if (isQuizStarted) loadNextCard();
+            showToast(`Fach „${subj.name}“ in Papierkorb verschoben`);
+          }
+        );
       });
 
       document.querySelectorAll('.preset-subject-btn').forEach(btn => {
@@ -2554,7 +2837,7 @@
       document.getElementById('btn-create-custom-subject')?.addEventListener('click', () => {
         const flag = (document.getElementById('custom-subj-flag')?.value || '🌍').trim() || '🌍';
         const name = (document.getElementById('custom-subj-name')?.value || '').trim();
-        const langCode = document.getElementById('custom-subj-lang')?.value || 'fr-FR';
+        const langCode = document.getElementById('custom-subj-lang')?.value || 'de-DE';
         if (!name) {
           showToast('Bitte einen Namen für das Fach eingeben');
           return;
@@ -2581,9 +2864,9 @@
         btn.addEventListener('click', () => {
           currentMode = btn.getAttribute('data-mode') || 'mix';
           document.querySelectorAll('.mode-btn').forEach(b => {
-            b.className = 'mode-btn py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center transition text-slate-600 dark:text-slate-300';
+            b.className = 'mode-btn py-2 px-2 rounded-xl flex items-center justify-center transition text-slate-600 dark:text-slate-300';
           });
-          btn.className = 'mode-btn py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center transition bg-indigo-600 text-white shadow-sm';
+          btn.className = 'mode-btn py-2 px-2 rounded-xl flex items-center justify-center transition bg-indigo-600 text-white shadow-sm';
           if (isQuizStarted) loadNextCard();
         });
       });
@@ -2638,7 +2921,7 @@
           showToast('Bitte beide Felder ausfüllen');
           return;
         }
-        const added = addPairsToActiveSubject([[f, g]], false);
+        const { added } = addPairsToActiveSubject([[f, g]], false);
         fInput.value = '';
         gInput.value = '';
         showToast(added ? 'Vokabel hinzugefügt' : 'Vokabel existiert bereits');
@@ -2656,8 +2939,8 @@
             return;
           }
           const replaceExisting = Boolean(document.getElementById('chk-replace-existing')?.checked);
-          const count = addPairsToActiveSubject(pairs, replaceExisting);
-          showToast(`${count} Vokabeln aus Datei übernommen`);
+          const { added, skipped } = addPairsToActiveSubject(pairs, replaceExisting);
+          showToast(skipped > 0 ? `${added} übernommen (${skipped} doppelt)` : `${added} Vokabeln übernommen`);
           document.getElementById('modal-scan')?.classList.add('hidden');
         };
         reader.readAsText(file);
@@ -2672,17 +2955,34 @@
           return;
         }
         const replaceExisting = Boolean(document.getElementById('chk-replace-existing')?.checked);
-        const count = addPairsToActiveSubject(pairs, replaceExisting);
+        const { added, skipped } = addPairsToActiveSubject(pairs, replaceExisting);
         ta.value = '';
-        showToast(`${count} Vokabeln übernommen`);
+        showToast(skipped > 0 ? `${added} übernommen (${skipped} doppelt)` : `${added} Vokabeln übernommen`);
         document.getElementById('modal-scan')?.classList.add('hidden');
       });
 
+      // Liste & Papierkorb
       document.getElementById('btn-open-list')?.addEventListener('click', () => {
+        listModalTab = 'active';
         const search = document.getElementById('vocab-search-input');
         if (search) search.value = '';
         renderVocabListModal('');
         document.getElementById('modal-list')?.classList.remove('hidden');
+      });
+
+      document.getElementById('tab-list-active')?.addEventListener('click', () => {
+        listModalTab = 'active';
+        renderVocabListModal(document.getElementById('vocab-search-input')?.value || '');
+      });
+
+      document.getElementById('tab-list-trash')?.addEventListener('click', () => {
+        listModalTab = 'trash';
+        renderVocabListModal('');
+      });
+
+      document.getElementById('vocab-sort-select')?.addEventListener('change', (e) => {
+        listSortMode = e.target.value || 'default';
+        renderVocabListModal(document.getElementById('vocab-search-input')?.value || '');
       });
 
       document.getElementById('vocab-search-input')?.addEventListener('input', (e) => {
@@ -2702,6 +3002,10 @@
             if (parsed?.appState?.subjects) {
               appState = parsed.appState;
               if (typeof parsed.streak === 'number') streak = parsed.streak;
+              if (Array.isArray(parsed.trashItems)) {
+                trashItems = parsed.trashItems;
+                saveTrash();
+              }
               saveAllDecks();
               renderSubjectTabs();
               updateDirectionLabels();
@@ -2727,9 +3031,9 @@
           } catch (err) {
             const pairs = parseBulkVocabularyText(raw);
             if (pairs.length > 0) {
-              const count = addPairsToActiveSubject(pairs, false);
+              const { added } = addPairsToActiveSubject(pairs, false);
               renderVocabListModal('');
-              showToast(`${count} Vokabeln importiert`);
+              showToast(`${added} Vokabeln importiert`);
               return;
             }
           }
@@ -2740,17 +3044,41 @@
       });
 
       document.getElementById('btn-clear-deck')?.addEventListener('click', () => {
+        if (listModalTab === 'trash') {
+          if (trashItems.length === 0) return;
+          openConfirmModal(
+            'Papierkorb endgültig leeren?',
+            `Alle ${trashItems.length} Elemente im Papierkorb werden unwiderruflich gelöscht.`,
+            () => {
+              trashItems = [];
+              saveTrash();
+              renderVocabListModal('');
+              showToast('Papierkorb geleert');
+            }
+          );
+          return;
+        }
+
         const subj = getActiveSubject();
-        if (!subj) return;
-        subj.cards = [];
-        saveAllDecks();
-        updateCounters();
-        updateWelcomeHint();
-        renderVocabListModal('');
-        if (isQuizStarted) loadNextCard();
-        showToast('Liste geleert');
+        if (!subj || subj.cards.length === 0) return;
+        openConfirmModal(
+          `Alle ${subj.cards.length} Vokabeln löschen?`,
+          `Bist du sicher? Alle Vokabeln aus „${subj.name}“ werden in den 30-Tage-Papierkorb verschoben.`,
+          () => {
+            moveCardsToTrash(subj.cards, subj.id, subj.name, subj.flag);
+            subj.cards = [];
+            saveAllDecks();
+            renderSubjectTabs();
+            updateCounters();
+            updateWelcomeHint();
+            renderVocabListModal('');
+            if (isQuizStarted) loadNextCard();
+            showToast('Alle Vokabeln in den Papierkorb verschoben');
+          }
+        );
       });
 
+      // Inline Vokabel-Editor (nur nach Antwort freigeschaltet)
       document.getElementById('btn-edit-current-card')?.addEventListener('click', () => {
         if (!isCardAnswered) {
           showToast('Bearbeiten ist erst nach der Antwort möglich');
@@ -2801,16 +3129,25 @@
       });
 
       document.addEventListener('keydown', (e) => {
-        const masteredOverlay = document.getElementById('vocab-mastered-overlay');
-        if (masteredOverlay && !masteredOverlay.classList.contains('hidden')) {
-          if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') {
+        if (!document.getElementById('modal-confirm')?.classList.contains('hidden')) {
+          if (e.key === 'Escape') {
+            pendingConfirmCallback = null;
+            document.getElementById('modal-confirm')?.classList.add('hidden');
+          }
+          return;
+        }
+        if (!document.getElementById('vocab-mastered-overlay')?.classList.contains('hidden')) {
+          if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            masteredOverlay.classList.add('hidden');
+            document.getElementById('vocab-mastered-overlay')?.classList.add('hidden');
           }
           return;
         }
         if (!isQuizStarted) {
-          if (e.key === 'Enter') setQuizActiveState(true);
+          if (e.key === 'Enter' && (!e.target || (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'SELECT'))) {
+            setQuizRunningUI(true);
+            loadNextCard();
+          }
           return;
         }
         if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
@@ -2830,11 +3167,14 @@
       initFullscreenListeners();
       initVisualViewportHandler();
       loadAllDecks();
+      loadTrash();
       bindAllEvents();
       renderSubjectTabs();
       updateDirectionLabels();
       updateCounters();
-      setQuizActiveState(false);
+      updateWelcomeHint();
+      setQuizRunningUI(false);
+      refreshIcons();
     }
 
     if (document.readyState === 'loading') {
