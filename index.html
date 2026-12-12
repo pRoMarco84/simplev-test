@@ -1,0 +1,2589 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>VokabelCoach</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    @keyframes popIn {
+      0% { transform: scale(0.97); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .animate-pop { animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-shake { animation: shake 0.3s ease-in-out; }
+    .mic-recording { animation: pulseRing 1.4s infinite; }
+    .btn-3d { transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease; }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.2) !important;
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 h-[100dvh] overflow-hidden flex flex-col transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
+
+  <!-- ==================== TOP BAR: BRAND, LANGUAGE TABS, STATS & ACTIONS ==================== -->
+  <header class="flex-shrink-0 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 z-30">
+    <div class="max-w-5xl mx-auto px-2.5 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+
+      <!-- Brand + Language Tabs -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center font-extrabold text-xs shadow-sm flex-shrink-0">
+          VC
+        </div>
+
+        <div id="lang-tabs-bar" class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <button type="button" onclick="openAddLanguageModal()" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900 text-indigo-600 dark:text-indigo-300 font-extrabold text-xs flex-shrink-0 transition-colors inline-flex items-center gap-1" title="Weitere Sprache / weiteres Fach hinzufügen">
+          <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+          <span>Fach</span>
+        </button>
+      </div>
+
+      <!-- Stats & Action Buttons -->
+      <div class="flex items-center gap-1.5 sm:gap-2 ml-auto">
+        <div title="Gemeisterte Vokabeln (5x Fremdsprache→DE & 5x DE→Fremdsprache)" class="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-bold text-xs">
+          <i data-lucide="award" class="w-3.5 h-3.5 stroke-[2.2]"></i>
+          <span>Gelernt <span id="stat-mastered">0</span>/<span id="stat-total">0</span></span>
+        </div>
+
+        <div title="Aktuelle Serie" class="flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800 text-amber-600 dark:text-amber-400 font-bold text-xs">
+          <i data-lucide="flame" class="w-3.5 h-3.5 stroke-[2.2]"></i><span id="stat-streak">0</span>
+        </div>
+
+        <button type="button" onclick="openScannerModal('photo')" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors" title="Vokabeln per Foto, Schmierzettel oder Text hinzufügen">
+          <i data-lucide="scan-line" class="w-3.5 h-3.5 stroke-[2.2]"></i>
+          <span class="hidden sm:inline">+ Import / Foto-Scan</span>
+          <span class="sm:hidden">+ Scan</span>
+        </button>
+
+        <button type="button" onclick="openManagerModal()" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center gap-1 transition-colors" title="Vokabelliste verwalten">
+          <i data-lucide="list-checks" class="w-4 h-4 stroke-[2]"></i>
+          <span class="hidden md:inline">Liste</span>
+        </button>
+
+        <button type="button" onclick="toggleDarkMode()" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors" title="Farbschema wechseln">
+          <i id="icon-moon" data-lucide="moon" class="w-4 h-4 stroke-[2]"></i>
+          <i id="icon-sun" data-lucide="sun" class="w-4 h-4 stroke-[2] hidden"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== COMPACT MODE & DIRECTION BAR ==================== -->
+  <div class="flex-shrink-0 bg-slate-100/70 dark:bg-slate-900/50 border-b border-slate-200/70 dark:border-slate-800/80">
+    <div class="max-w-3xl mx-auto px-2.5 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1 overflow-x-auto no-scrollbar" id="mode-bar">
+        <button type="button" data-mode="mix" onclick="setMode('mix')" class="mode-pill px-2.5 py-1 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white shadow-xs inline-flex items-center gap-1.5">
+          <i data-lucide="shuffle" class="w-3.5 h-3.5 stroke-[2.2]"></i>
+          <span>Bunter Mix</span>
+        </button>
+        <button type="button" data-mode="mc" onclick="setMode('mc')" class="mode-pill px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 inline-flex items-center gap-1.5">
+          <i data-lucide="check-square" class="w-3.5 h-3.5 stroke-[2.2]"></i>
+          <span>Multiple Choice</span>
+        </button>
+        <button type="button" data-mode="type" onclick="setMode('type')" class="mode-pill px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 inline-flex items-center gap-1.5">
+          <i data-lucide="keyboard" class="w-3.5 h-3.5 stroke-[2.2]"></i>
+          <span>Eintippen</span>
+        </button>
+        <button type="button" data-mode="speak" onclick="setMode('speak')" class="mode-pill px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 inline-flex items-center gap-1.5">
+          <i data-lucide="mic" class="w-3.5 h-3.5 stroke-[2.2]"></i>
+          <span>Sprechen &amp; Hören</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1 bg-white dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200/80 dark:border-slate-700 ml-auto">
+        <button type="button" data-dir="both" onclick="setDirection('both')" class="dir-pill px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 inline-flex items-center gap-1">
+          <i data-lucide="arrow-left-right" class="w-3 h-3 stroke-[2.2]"></i>
+          <span>Beide</span>
+        </button>
+        <button type="button" data-dir="fl-de" id="dir-pill-flde" onclick="setDirection('fl-de')" class="dir-pill px-2 py-0.5 rounded-md text-[11px] font-bold text-slate-500 dark:text-slate-400">🇫🇷 → 🇩🇪</button>
+        <button type="button" data-dir="de-fl" id="dir-pill-defl" onclick="setDirection('de-fl')" class="dir-pill px-2 py-0.5 rounded-md text-[11px] font-bold text-slate-500 dark:text-slate-400">🇩🇪 → 🇫🇷</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN SINGLE-VIEWPORT QUIZ WORKSPACE ==================== -->
+  <main class="flex-1 min-h-0 max-w-3xl w-full mx-auto px-2.5 sm:px-4 py-2 sm:py-3 flex flex-col justify-between gap-2">
+
+    <!-- Central Learning Card -->
+    <section id="quiz-card" class="flex-1 min-h-0 bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between overflow-y-auto">
+
+      <!-- Card Header Meta -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span id="task-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 border border-indigo-200/70 dark:border-indigo-800">
+            🇫🇷 → 🇩🇪 Übersetze
+          </span>
+          <span id="requeue-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 inline-flex items-center gap-1">
+            <i data-lucide="repeat" class="w-3 h-3 stroke-[2.2]"></i>
+            <span>Wiederholung</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div id="word-box-badge" class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-full">
+            <span><span id="badge-flag-flde">🇫🇷→🇩🇪</span> <strong id="dir-hits-flde" class="text-indigo-600 dark:text-indigo-400">0</strong>/5</span>
+            <span class="text-slate-300 dark:text-slate-600">|</span>
+            <span><span id="badge-flag-defl">🇩🇪→🇫🇷</span> <strong id="dir-hits-defl" class="text-indigo-600 dark:text-indigo-400">0</strong>/5</span>
+          </div>
+          <button type="button" id="btn-inline-edit" onclick="openInlineEditModal()" class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors inline-flex items-center gap-1" title="Vokabel direkt korrigieren">
+            <i data-lucide="pencil" class="w-3 h-3 stroke-[2.2]"></i><span class="hidden sm:inline">Korrigieren</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty Deck State -->
+      <div id="empty-deck-box" class="hidden my-auto text-center space-y-3 py-4">
+        <div id="empty-deck-flag" class="text-4xl">🇬🇧</div>
+        <h2 id="empty-deck-title" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Noch keine Vokabeln</h2>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+          Fotografiere jetzt eine Buchseite / Vokabelliste ab oder lade die 100 Starter-Vokabeln zum Ausprobieren!
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button type="button" onclick="openScannerModal('photo')" class="btn-3d px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-[0_3px_0_0_#3730a3] inline-flex items-center gap-2">
+            <i data-lucide="scan-line" class="w-4 h-4 stroke-[2.2]"></i>
+            <span>Vokabeln scannen / einfügen</span>
+          </button>
+          <button type="button" id="btn-load-starter-empty" onclick="loadStarterPackForActiveDeck()" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-colors">
+            <i data-lucide="sparkles" class="w-4 h-4 stroke-[2.2] text-indigo-500"></i>
+            <span>100 Starter-Vokabeln laden</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Prompt Word & Audio Controls -->
+      <div id="prompt-container" class="text-center my-auto py-1">
+        <div class="inline-flex items-center justify-center gap-2.5 flex-wrap">
+          <h1 id="prompt-word" class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            bonjour
+          </h1>
+          <div id="audio-buttons" class="inline-flex items-center gap-1">
+            <button type="button" onclick="speakCurrentForeign(1.0)" class="p-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 dark:hover:bg-indigo-900 text-indigo-600 dark:text-indigo-400 transition-colors" title="Vorlesen">
+              <i data-lucide="volume-2" class="w-5 h-5 stroke-[2.2]"></i>
+            </button>
+            <button type="button" onclick="speakCurrentForeign(0.6)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 inline-flex items-center gap-1 transition-colors" title="Langsam vorlesen">
+              <i data-lucide="gauge" class="w-3.5 h-3.5 stroke-[2.2]"></i>
+              <span>0.6×</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODE AREA 1: MULTIPLE CHOICE -->
+      <div id="area-mc" class="grid grid-cols-1 sm:grid-cols-2 gap-2 hidden"></div>
+
+      <!-- MODE AREA 2: TYPING + MIC + ACCENTS / CYRILLIC KEYBOARD -->
+      <div id="area-type" class="space-y-2 hidden">
+        <div class="relative flex items-center gap-1.5">
+          <input
+            type="text"
+            id="type-input"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="Antwort eintippen oder einsprechen..."
+            class="flex-1 px-3.5 py-2.5 sm:py-3 rounded-xl text-base sm:text-lg font-semibold bg-slate-50 dark:bg-slate-800/90 border-2 border-slate-200 dark:border-slate-700 focus:border-indigo-500 dark:focus:border-indigo-400 focus:outline-none transition-colors"
+          />
+          <button type="button" id="type-mic-btn" onclick="toggleSpeechRecognition('type')" class="p-3 rounded-xl bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-950 text-indigo-600 dark:text-indigo-400 border border-slate-200 dark:border-slate-700 transition-colors" title="Per Mikrofon einsprechen">
+            <i data-lucide="mic" class="w-5 h-5 stroke-[2.2]"></i>
+          </button>
+        </div>
+        <div id="accent-bar" class="flex flex-wrap gap-1 justify-center"></div>
+        <div id="cyrillic-keyboard-wrapper" class="hidden space-y-1.5">
+          <div class="flex justify-center">
+            <button type="button" id="btn-toggle-cyrillic" onclick="toggleCyrillicKeyboard()" class="px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors">
+              <i data-lucide="keyboard" class="w-3.5 h-3.5 stroke-[2.2]"></i>
+              <span id="cyrillic-toggle-label">Kyrillische Tastatur (А–Я) ausblenden</span>
+            </button>
+          </div>
+          <div id="cyrillic-keys-grid" class="flex flex-wrap gap-1 justify-center p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700"></div>
+        </div>
+      </div>
+
+      <!-- MODE AREA 3: SPEAK & LISTEN -->
+      <div id="area-speak" class="flex flex-col items-center text-center space-y-2 hidden">
+        <p id="speak-instruction" class="text-xs text-slate-500 dark:text-slate-400">
+          Tippe auf das Mikrofon und sprich die Übersetzung aus.
+        </p>
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="speakCurrentForeign(1.0)" class="w-12 h-12 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-colors" title="Nochmal anhören">
+            <i data-lucide="volume-2" class="w-5 h-5 stroke-[2.2]"></i>
+          </button>
+          <button type="button" id="big-mic-btn" onclick="toggleSpeechRecognition('speak')" class="w-16 h-16 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-md transition-all focus:outline-none" title="Sprechen starten">
+            <i data-lucide="mic" class="w-7 h-7 stroke-[2.2]"></i>
+          </button>
+        </div>
+        <div id="speech-transcript" class="min-h-[1.25rem] text-xs sm:text-sm font-bold text-indigo-600 dark:text-indigo-400"></div>
+        <button type="button" onclick="switchSubModeToTyping()" class="text-[11px] font-semibold text-slate-400 hover:text-indigo-500 underline">
+          Lieber eintippen statt sprechen?
+        </button>
+      </div>
+    </section>
+
+    <!-- Bottom Feedback & Action Bar -->
+    <section id="feedback-bar" class="flex-shrink-0 rounded-2xl p-3 sm:p-3.5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="feedback-icon" class="hidden w-8 h-8 rounded-xl flex-shrink-0 flex items-center justify-center text-base font-extrabold"></div>
+          <div class="min-w-0">
+            <div id="feedback-title" class="font-extrabold text-sm text-slate-500 dark:text-slate-400 truncate">
+              Wähle eine Antwort
+            </div>
+            <div id="feedback-detail" class="text-xs text-slate-600 dark:text-slate-300 hidden truncate"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:ml-auto flex-shrink-0">
+          <button type="button" id="btn-override" onclick="overrideAsCorrect()" class="hidden py-2 px-3 rounded-xl font-bold text-xs bg-amber-100 hover:bg-amber-200 dark:bg-amber-950 dark:hover:bg-amber-900 text-amber-800 dark:text-amber-200 border border-amber-300 dark:border-amber-700 transition-colors" title="Als richtig werten und Bedeutung speichern">
+            ✓ Doch richtig!
+          </button>
+          <button type="button" id="btn-skip" onclick="handleSkip()" class="py-2 px-3 rounded-xl font-bold text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            Weiß nicht
+          </button>
+          <button type="button" id="btn-primary" onclick="handlePrimaryAction()" class="btn-3d flex-1 sm:flex-initial py-2.5 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-[0_3px_0_0_#3730a3]">
+            Prüfen
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL 1: ADD / MANAGE LANGUAGE TABS ==================== -->
+  <div id="addlang-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 animate-pop">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold flex items-center gap-1.5">
+            <i data-lucide="globe" class="w-4 h-4 text-indigo-500 stroke-[2.2]"></i>
+            <span>Fach / Sprache hinzufügen</span>
+          </h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Inklusive 100 Starter-Vokabeln zum direkten Loslegen</p>
+        </div>
+        <button type="button" onclick="closeAddLanguageModal()" class="p-1 rounded-lg text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Quick Presets -->
+      <div class="space-y-1.5">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Schnellauswahl (mit Basis-Vokabeln)</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="createLanguageFromPreset('Englisch', '🇬🇧', 'en-GB', 'en', [])" class="p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 border border-slate-200 dark:border-slate-700 text-left font-bold text-xs flex items-center justify-between transition-colors">
+            <span class="flex items-center gap-2"><span class="text-base">🇬🇧</span><span>Englisch</span></span>
+            <span class="text-[10px] text-indigo-500 font-extrabold">100</span>
+          </button>
+          <button type="button" onclick="createLanguageFromPreset('Russisch', '🇷🇺', 'ru-RU', 'ru', [])" class="p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 border border-slate-200 dark:border-slate-700 text-left font-bold text-xs flex items-center justify-between transition-colors">
+            <span class="flex items-center gap-2"><span class="text-base">🇷🇺</span><span>Russisch</span></span>
+            <span class="text-[10px] text-indigo-500 font-extrabold">100</span>
+          </button>
+          <button type="button" onclick="createLanguageFromPreset('Spanisch', '🇪🇸', 'es-ES', 'es', ['á','é','í','ó','ú','ñ','ü','¿','¡'])" class="p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 border border-slate-200 dark:border-slate-700 text-left font-bold text-xs flex items-center justify-between transition-colors">
+            <span class="flex items-center gap-2"><span class="text-base">🇪🇸</span><span>Spanisch</span></span>
+            <span class="text-[10px] text-indigo-500 font-extrabold">100</span>
+          </button>
+          <button type="button" onclick="createLanguageFromPreset('Latein', '🏛️', 'it-IT', 'la', ['ā','ē','ī','ō','ū','ȳ'])" class="p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 border border-slate-200 dark:border-slate-700 text-left font-bold text-xs flex items-center justify-between transition-colors">
+            <span class="flex items-center gap-2"><span class="text-base">🏛️</span><span>Latein</span></span>
+            <span class="text-[10px] text-indigo-500 font-extrabold">100</span>
+          </button>
+          <button type="button" onclick="createLanguageFromPreset('Italienisch', '🇮🇹', 'it-IT', 'it', ['à','è','é','ì','ò','ù'])" class="p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 border border-slate-200 dark:border-slate-700 text-left font-bold text-xs flex items-center justify-between transition-colors">
+            <span class="flex items-center gap-2"><span class="text-base">🇮🇹</span><span>Italienisch</span></span>
+            <span class="text-[10px] text-slate-400">Leer</span>
+          </button>
+          <button type="button" onclick="createLanguageFromPreset('Französisch', '🇫🇷', 'fr-FR', 'fr', ['é','è','ê','à','ç','ô','û','ï'])" class="p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 border border-slate-200 dark:border-slate-700 text-left font-bold text-xs flex items-center justify-between transition-colors">
+            <span class="flex items-center gap-2"><span class="text-base">🇫🇷</span><span>Französisch</span></span>
+            <span class="text-[10px] text-indigo-500 font-extrabold">100</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Custom Name -->
+      <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Oder eigener Reiter-Name (z. B. „Englisch Unit 3“)</div>
+        <div class="flex gap-2">
+          <input type="text" id="custom-lang-flag" value="📚" maxlength="4" class="w-12 text-center px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          <input type="text" id="custom-lang-name" placeholder="Name des Fachs / Reiters..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:border-indigo-500" />
+          <button type="button" onclick="createCustomLanguage()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs">
+            Anlegen
+          </button>
+        </div>
+      </div>
+
+      <!-- Manage / Delete Existing Languages -->
+      <div id="existing-langs-section" class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Deine angelegten Fächer</div>
+        <div id="existing-langs-list" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: KI FOTO- & TEXT-SCANNER ==================== -->
+  <div id="scanner-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-pop">
+
+      <!-- Modal Header -->
+      <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-900">
+        <div>
+          <h2 id="scanner-modal-title" class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+            <i data-lucide="scan-line" class="w-5 h-5 text-indigo-500 stroke-[2.2]"></i><span>KI-Vokabel-Scanner</span>
+          </h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Erkennt Schulbuchseiten, Schmierzettel &amp; Zuordnungen mit Strichen</p>
+        </div>
+        <button type="button" onclick="closeScannerModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Scanner Tabs -->
+      <div class="px-4 pt-2 border-b border-slate-200 dark:border-slate-800 flex gap-1 bg-slate-50/40 dark:bg-slate-950/40">
+        <button type="button" id="scantab-photo" onclick="switchScannerTab('photo')" class="scan-tab px-3 py-2 rounded-t-xl text-xs font-extrabold border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 bg-white dark:bg-slate-900 inline-flex items-center gap-1.5">
+          <i data-lucide="camera" class="w-3.5 h-3.5 stroke-[2.2]"></i><span>Foto / Schmierzettel-Scan</span>
+        </button>
+        <button type="button" id="scantab-text" onclick="switchScannerTab('text')" class="scan-tab px-3 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 inline-flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 stroke-[2.2]"></i><span>Text einfügen (KI-Sortierung)</span>
+        </button>
+        <button type="button" id="scantab-setup" onclick="switchScannerTab('setup')" class="scan-tab px-3 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 ml-auto inline-flex items-center gap-1.5">
+          <i data-lucide="key-round" class="w-3.5 h-3.5 stroke-[2.2]"></i><span>KI-Schlüssel</span>
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Content -->
+      <div class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-4">
+
+        <!-- TAB 1: PHOTO SCAN -->
+        <div id="scanpanel-photo" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label class="cursor-pointer flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-dashed border-indigo-300 dark:border-indigo-700 bg-indigo-50/50 dark:bg-indigo-950/30 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition-colors text-center">
+              <input type="file" id="photo-camera-input" accept="image/*" capture="environment" onchange="handlePhotoSelected(event)" class="hidden" />
+              <i data-lucide="camera" class="w-6 h-6 mb-1.5 text-indigo-600 dark:text-indigo-400 stroke-[2.1]"></i>
+              <span class="text-xs font-extrabold text-indigo-700 dark:text-indigo-300">Kamera öffnen</span>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">Buchseite oder Zettel abfotografieren</span>
+            </label>
+
+            <label class="cursor-pointer flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-center">
+              <input type="file" id="photo-file-input" accept="image/*" onchange="handlePhotoSelected(event)" class="hidden" />
+              <i data-lucide="image" class="w-6 h-6 mb-1.5 text-slate-600 dark:text-slate-300 stroke-[2.1]"></i>
+              <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200">Bild / Screenshot wählen</span>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">Aus Galerie oder Dateien hochladen</span>
+            </label>
+          </div>
+
+          <button type="button" onclick="pasteImageFromClipboard()" class="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center justify-center gap-1.5 transition-colors">
+            <i data-lucide="clipboard-paste" class="w-4 h-4 stroke-[2.1]"></i>
+            <span>Bild aus Zwischenablage einfügen (oder Strg+V drücken)</span>
+          </button>
+
+          <div id="photo-preview-box" class="hidden space-y-2.5">
+            <div class="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 max-h-48 flex items-center justify-center">
+              <img id="photo-preview-img" src="" alt="Vorschau" class="max-h-48 object-contain" />
+            </div>
+            <button type="button" id="btn-run-photo-ai" onclick="analyzePhotoWithGemini()" class="btn-3d w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-[0_3px_0_0_#3730a3] flex items-center justify-center gap-2">
+              <i data-lucide="sparkles" class="w-4 h-4 stroke-[2.2]"></i>
+              <span>Mit Gemini-KI auslesen &amp; zuordnen</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 2: TEXT PASTE -->
+        <div id="scanpanel-text" class="hidden space-y-3">
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Kopiere beliebig unordentliche Vokabeln aus PDFs, Chats oder Notizen hier hinein. Die KI trennt Fremdsprache &amp; Deutsch automatisch und korrigiert Tippfehler.
+          </p>
+          <textarea id="raw-text-input" rows="5" placeholder="Beispiel:&#10;table - Tisch&#10;la maison = das Haus&#10;hello hallo" class="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:border-indigo-500"></textarea>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-run-text-ai" onclick="analyzeTextWithGemini()" class="btn-3d flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-[0_3px_0_0_#3730a3] inline-flex items-center justify-center gap-1.5">
+              <i data-lucide="sparkles" class="w-4 h-4 stroke-[2.2]"></i>
+              <span>Mit KI aufräumen &amp; extrahieren</span>
+            </button>
+            <button type="button" onclick="parseTextWithoutAI()" class="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5" title="Funktioniert ohne KI-Schlüssel, wenn mit = oder - getrennt">
+              <i data-lucide="zap" class="w-3.5 h-3.5 stroke-[2.2]"></i>
+              <span>Direkt trennen (ohne KI)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 3: API KEY SETUP -->
+        <div id="scanpanel-setup" class="hidden space-y-3">
+          <div class="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/80 space-y-2 text-xs">
+            <div class="font-extrabold text-indigo-800 dark:text-indigo-200">Kostenlosen Google Gemini API-Schlüssel einrichten (1 Minute):</div>
+            <ol class="list-decimal list-inside space-y-1 text-slate-700 dark:text-slate-300">
+              <li>Öffne <a href="https://aistudio.google.com/" target="_blank" rel="noopener" class="underline font-bold text-indigo-600 dark:text-indigo-400">aistudio.google.com</a> und melde dich mit deinem Google-Konto an.</li>
+              <li>Klicke links im Menü auf <strong>Dashboard → API keys</strong> und oben rechts auf <strong>„Create API key“</strong>.</li>
+              <li>Kopiere den erzeugten Schlüssel (beginnt mit <code class="px-1 py-0.5 rounded bg-white dark:bg-slate-800">AIza...</code>) und füge ihn hier unten ein.</li>
+            </ol>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+              Dein Schlüssel wird ausschließlich lokal in deinem eigenen Browser gespeichert und niemals an Dritte übertragen.
+            </p>
+          </div>
+
+          <div class="flex gap-2">
+            <input type="password" id="gemini-key-input" placeholder="AIzaSy..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-mono focus:outline-none focus:border-indigo-500" />
+            <button type="button" onclick="saveGeminiApiKey()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs">
+              Speichern
+            </button>
+          </div>
+          <div id="key-status-msg" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></div>
+        </div>
+
+        <!-- LOADING / ERROR STATUS -->
+        <div id="scanner-status-box" class="hidden p-3 rounded-2xl text-xs font-bold"></div>
+
+        <!-- EXTRACTED PREVIEW & EDITABLE TABLE -->
+        <div id="extracted-preview-section" class="hidden space-y-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">
+              ✓ <span id="extracted-count">0</span> erkannte Vokabeln (noch bearbeitbar)
+            </span>
+            <button type="button" onclick="addExtractedRow()" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+              + Zeile hinzufügen
+            </button>
+          </div>
+
+          <div class="border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden">
+            <div class="grid grid-cols-12 gap-1.5 px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-[11px] font-extrabold text-slate-500">
+              <div id="preview-col-foreign" class="col-span-5">Fremdsprache</div>
+              <div class="col-span-6">Deutsch</div>
+              <div class="col-span-1 text-center"></div>
+            </div>
+            <div id="extracted-rows-container" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-56 overflow-y-auto"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-4 sm:px-5 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900 flex items-center justify-between gap-2">
+        <button type="button" onclick="closeScannerModal()" class="px-4 py-2 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300">
+          Schließen
+        </button>
+        <button type="button" id="btn-save-extracted" onclick="commitExtractedToDeck()" class="hidden btn-3d px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs sm:text-sm shadow-[0_3px_0_0_#059669]">
+          ✓ Alle in Lernstapel speichern
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: VOCABULARY MANAGER ==================== -->
+  <div id="manager-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full max-h-[90dvh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-pop">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 id="manager-title" class="text-base sm:text-lg font-extrabold">Vokabelliste</h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Durchsuchen, Backup sichern/laden oder Liste leeren</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="exportBackupJSON()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold inline-flex items-center gap-1" title="Komplettes Backup inkl. Lernstand herunterladen">
+            <i data-lucide="hard-drive-download" class="w-3.5 h-3.5 stroke-[2.2]"></i><span>Backup</span>
+          </button>
+          <label class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 text-xs font-bold cursor-pointer inline-flex items-center gap-1" title="Backup (.json) oder CSV-Datei wiederherstellen">
+            <input type="file" id="backup-import-input" accept=".json,.csv,application/json,text/csv" onchange="handleBackupFileSelected(event)" class="hidden" />
+            <i data-lucide="folder-up" class="w-3.5 h-3.5 stroke-[2.2]"></i><span>Laden</span>
+          </label>
+          <button type="button" onclick="exportActiveDeckCSV()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold inline-flex items-center gap-1" title="Nur Vokabeltabelle als CSV exportieren">
+            <i data-lucide="download" class="w-3.5 h-3.5 stroke-[2.2]"></i><span>CSV</span>
+          </button>
+          <button type="button" onclick="resetActiveDeckProgress()" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-xs font-bold inline-flex items-center gap-1" title="Nur Lernpunkte auf 0 setzen">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 stroke-[2.2]"></i><span>Reset</span>
+          </button>
+          <button type="button" onclick="clearActiveDeckWords()" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 text-xs font-bold inline-flex items-center gap-1" title="Alle Vokabeln aus diesem Fach löschen">
+            <i data-lucide="eraser" class="w-3.5 h-3.5 stroke-[2.2]"></i><span>Leeren</span>
+          </button>
+          <button type="button" id="btn-delete-deck" onclick="deleteCurrentLanguageDeck()" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-xs font-bold inline-flex items-center gap-1" title="Dieses Fach komplett entfernen">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5 stroke-[2.2]"></i><span>Fach</span>
+          </button>
+          <button type="button" onclick="closeManagerModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="manager-status-banner" class="hidden mx-3 sm:mx-4 mt-3 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"></div>
+
+      <div class="p-3 sm:p-4 border-b border-slate-100 dark:border-slate-800 flex gap-2">
+        <input type="text" id="manager-search" oninput="renderManagerList()" placeholder="Vokabel suchen..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:border-indigo-500" />
+        <select id="manager-filter" onchange="renderManagerList()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+          <option value="all">Alle</option>
+          <option value="new">Neu (0/5)</option>
+          <option value="learning">In Arbeit</option>
+          <option value="mastered">Gemeistert</option>
+        </select>
+      </div>
+
+      <div id="manager-list-container" class="flex-1 min-h-0 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: INLINE QUICK EDIT ==================== -->
+  <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-5 shadow-xl border border-slate-200 dark:border-slate-800 space-y-3.5 animate-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold flex items-center gap-1.5"><i data-lucide="pencil" class="w-4 h-4 text-indigo-500 stroke-[2.2]"></i><span>Vokabel bearbeiten</span></h3>
+        <button type="button" onclick="closeInlineEditModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div>
+        <label id="edit-word-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Fremdsprache</label>
+        <input type="text" id="edit-word-input" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:border-indigo-500" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Deutsche Bedeutungen (mit Komma trennen)</label>
+        <input type="text" id="edit-meaning-input" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:border-indigo-500" />
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeInlineEditModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Abbrechen</button>
+        <button type="button" onclick="saveInlineEdit()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: GENERIC CONFIRM DIALOG ==================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-5 shadow-xl border border-slate-200 dark:border-slate-800 space-y-3 animate-pop">
+      <h3 id="confirm-title" class="text-base font-extrabold">Hinweis</h3>
+      <p id="confirm-text" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="confirm-cancel" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Abbrechen</button>
+        <button type="button" id="confirm-ok" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. INITIAL VOCABULARY PACKS (100 STARTER WORDS PER LANGUAGE)
+    // =========================================================================
+    const INITIAL_VOCAB_FR = [
+      {"Word": "ça coûte", "Meaning": "es kostet, kostet"}, {"Word": "bonne journée", "Meaning": "einen schönen Tag noch"}, {"Word": "six", "Meaning": "sechs"}, {"Word": "en espèces", "Meaning": "bar, in bar"}, {"Word": "quatre", "Meaning": "vier"}, {"Word": "cinq", "Meaning": "fünf"}, {"Word": "combien ça coûte", "Meaning": "wie viel kostet das, was kostet das"}, {"Word": "euro", "Meaning": "Euro"}, {"Word": "au chocolat", "Meaning": "mit Schokolade"}, {"Word": "trois", "Meaning": "drei"}, {"Word": "brioche", "Meaning": "Brioche"}, {"Word": "crêpe", "Meaning": "Crêpe, Pfannkuchen"}, {"Word": "au café", "Meaning": "mit Kaffee"}, {"Word": "des", "Meaning": "einige, der, von den"}, {"Word": "avez", "Meaning": "ihr habt, Sie haben"}, {"Word": "macaron", "Meaning": "Macaron"}, {"Word": "deux", "Meaning": "zwei"}, {"Word": "baguette", "Meaning": "Baguette"}, {"Word": "avons", "Meaning": "wir haben"}, {"Word": "réunion", "Meaning": "Besprechung, Meeting"}, {"Word": "important", "Meaning": "wichtig"}, {"Word": "parfois", "Meaning": "manchmal"}, {"Word": "brésilien", "Meaning": "Brasilianer, brasilianisch"}, {"Word": "cheffe", "Meaning": "Chefin, Küchenchefin"}, {"Word": "discuter", "Meaning": "sich unterhalten, diskutieren"}, {"Word": "chef", "Meaning": "Chef, Küchenchef"}, {"Word": "végétarien", "Meaning": "Vegetarier, vegetarisch"}, {"Word": "cafétéria", "Meaning": "Cafeteria, Kantine"}, {"Word": "pizza", "Meaning": "Pizza"}, {"Word": "rester", "Meaning": "bleiben"}, {"Word": "bon", "Meaning": "gut, lecker, in Ordnung"}, {"Word": "ensemble", "Meaning": "zusammen, gemeinsam"}, {"Word": "nous", "Meaning": "wir, uns"}, {"Word": "pendant", "Meaning": "während"}, {"Word": "pause", "Meaning": "Pause"}, {"Word": "salade", "Meaning": "Salat"}, {"Word": "en général", "Meaning": "normalerweise, im Allgemeinen"}, {"Word": "repas", "Meaning": "Essen, Mahlzeit"}, {"Word": "préparer", "Meaning": "vorbereiten, zubereiten"}, {"Word": "collègue", "Meaning": "Kollege, Kollegin"}, {"Word": "déjeuner", "Meaning": "zu Mittag essen, Mittagessen"}, {"Word": "bon voyage", "Meaning": "gute Reise"}, {"Word": "merci beaucoup", "Meaning": "vielen Dank"}, {"Word": "par carte", "Meaning": "mit Karte"}, {"Word": "payer", "Meaning": "bezahlen"}, {"Word": "à l'heure", "Meaning": "pünktlich"}, {"Word": "votre", "Meaning": "Ihr, Ihre, euer, eure"}, {"Word": "arriver", "Meaning": "ankommen"}, {"Word": "avion", "Meaning": "Flugzeug"}, {"Word": "vous allez à", "Meaning": "Sie fahren nach, ihr fahrt nach, Sie gehen nach"}, {"Word": "seul", "Meaning": "allein, alleine"}, {"Word": "voyager", "Meaning": "reisen"}, {"Word": "bonsoir", "Meaning": "guten Abend"}, {"Word": "vous", "Meaning": "Sie, ihr, euch"}, {"Word": "aéroport", "Meaning": "Flughafen"}, {"Word": "déjà", "Meaning": "schon, bereits"}, {"Word": "je vais à", "Meaning": "ich fahre nach, ich gehe nach"}, {"Word": "passeport", "Meaning": "Reisepass, Pass"}, {"Word": "chercher", "Meaning": "suchen, abholen"}, {"Word": "billet", "Meaning": "Fahrkarte, Ticket, Flugticket"}, {"Word": "a", "Meaning": "hat (er/sie/es hat)"}, {"Word": "trop", "Meaning": "zu, zu viel"}, {"Word": "fort", "Meaning": "stark, kräftig, laut"}, {"Word": "chanter", "Meaning": "singen"}, {"Word": "sur", "Meaning": "auf, über"}, {"Word": "l'", "Meaning": "der, die, das"}, {"Word": "joyeux anniversaire", "Meaning": "alles Gute zum Geburtstag"}, {"Word": "amie", "Meaning": "Freundin"}, {"Word": "assiette", "Meaning": "Teller"}, {"Word": "grand-mère", "Meaning": "Großmutter, Oma"}, {"Word": "d'", "Meaning": "von, aus"}, {"Word": "grand-père", "Meaning": "Großvater, Opa"}, {"Word": "qui", "Meaning": "wer, der, die"}, {"Word": "danser", "Meaning": "tanzen"}, {"Word": "chez", "Meaning": "bei, zu"}, {"Word": "ami", "Meaning": "Freund"}, {"Word": "fête", "Meaning": "Party, Fest, Feier"}, {"Word": "j'", "Meaning": "ich"}, {"Word": "ai", "Meaning": "ich habe"}, {"Word": "cadeau", "Meaning": "Geschenk"}, {"Word": "apporter", "Meaning": "mitbringen, bringen"}, {"Word": "gâteau", "Meaning": "Kuchen"}, {"Word": "chambre", "Meaning": "Zimmer, Schlafzimmer"}, {"Word": "pourquoi", "Meaning": "warum"}, {"Word": "devant", "Meaning": "vor"}, {"Word": "porte", "Meaning": "Tür"}, {"Word": "cassé", "Meaning": "kaputt"}, {"Word": "ouf", "Meaning": "puh"}, {"Word": "station de métro", "Meaning": "U-Bahn-Station"}, {"Word": "loin", "Meaning": "weit weg, weit"}, {"Word": "appartement", "Meaning": "Wohnung"}, {"Word": "fatigué", "Meaning": "müde"}, {"Word": "pressé", "Meaning": "in Eile, eilig"}, {"Word": "magasin", "Meaning": "Geschäft, Laden"}, {"Word": "vendeur", "Meaning": "Verkäufer"}, {"Word": "fermé", "Meaning": "geschlossen, zu"}, {"Word": "près d'ici", "Meaning": "in der Nähe, hier in der Nähe"}, {"Word": "la", "Meaning": "die"}, {"Word": "boulangerie", "Meaning": "Bäckerei"}, {"Word": "ouvert", "Meaning": "offen, geöffnet"}
+    ];
+
+    const STARTER_VOCAB_BY_CODE = {
+      fr: INITIAL_VOCAB_FR,
+      en: [
+        {"Word": "apple", "Meaning": "Apfel"}, {"Word": "house", "Meaning": "Haus"}, {"Word": "car", "Meaning": "Auto"}, {"Word": "book", "Meaning": "Buch"}, {"Word": "school", "Meaning": "Schule"},
+        {"Word": "teacher", "Meaning": "Lehrer, Lehrerin"}, {"Word": "student", "Meaning": "Schüler, Student"}, {"Word": "friend", "Meaning": "Freund, Freundin"}, {"Word": "family", "Meaning": "Familie"}, {"Word": "mother", "Meaning": "Mutter"},
+        {"Word": "father", "Meaning": "Vater"}, {"Word": "brother", "Meaning": "Bruder"}, {"Word": "sister", "Meaning": "Schwester"}, {"Word": "dog", "Meaning": "Hund"}, {"Word": "cat", "Meaning": "Katze"},
+        {"Word": "water", "Meaning": "Wasser"}, {"Word": "bread", "Meaning": "Brot"}, {"Word": "milk", "Meaning": "Milch"}, {"Word": "coffee", "Meaning": "Kaffee"}, {"Word": "tea", "Meaning": "Tee"},
+        {"Word": "table", "Meaning": "Tisch"}, {"Word": "chair", "Meaning": "Stuhl"}, {"Word": "window", "Meaning": "Fenster"}, {"Word": "door", "Meaning": "Tür"}, {"Word": "room", "Meaning": "Zimmer, Raum"},
+        {"Word": "city", "Meaning": "Stadt"}, {"Word": "street", "Meaning": "Straße"}, {"Word": "country", "Meaning": "Land"}, {"Word": "world", "Meaning": "Welt"}, {"Word": "time", "Meaning": "Zeit"},
+        {"Word": "day", "Meaning": "Tag"}, {"Word": "night", "Meaning": "Nacht"}, {"Word": "morning", "Meaning": "Morgen"}, {"Word": "evening", "Meaning": "Abend"}, {"Word": "today", "Meaning": "heute"},
+        {"Word": "tomorrow", "Meaning": "morgen"}, {"Word": "yesterday", "Meaning": "gestern"}, {"Word": "always", "Meaning": "immer"}, {"Word": "never", "Meaning": "nie, niemals"}, {"Word": "sometimes", "Meaning": "manchmal"},
+        {"Word": "often", "Meaning": "oft, häufig"}, {"Word": "big", "Meaning": "groß"}, {"Word": "small", "Meaning": "klein"}, {"Word": "good", "Meaning": "gut"}, {"Word": "bad", "Meaning": "schlecht"},
+        {"Word": "new", "Meaning": "neu"}, {"Word": "old", "Meaning": "alt"}, {"Word": "young", "Meaning": "jung"}, {"Word": "happy", "Meaning": "glücklich, fröhlich"}, {"Word": "sad", "Meaning": "traurig"},
+        {"Word": "fast", "Meaning": "schnell"}, {"Word": "slow", "Meaning": "langsam"}, {"Word": "easy", "Meaning": "einfach, leicht"}, {"Word": "difficult", "Meaning": "schwierig, schwer"}, {"Word": "important", "Meaning": "wichtig"},
+        {"Word": "beautiful", "Meaning": "schön"}, {"Word": "cold", "Meaning": "kalt"}, {"Word": "hot", "Meaning": "heiß"}, {"Word": "to go", "Meaning": "gehen, fahren"}, {"Word": "to come", "Meaning": "kommen"},
+        {"Word": "to see", "Meaning": "sehen"}, {"Word": "to hear", "Meaning": "hören"}, {"Word": "to speak", "Meaning": "sprechen"}, {"Word": "to read", "Meaning": "lesen"}, {"Word": "to write", "Meaning": "schreiben"},
+        {"Word": "to learn", "Meaning": "lernen"}, {"Word": "to work", "Meaning": "arbeiten"}, {"Word": "to play", "Meaning": "spielen"}, {"Word": "to eat", "Meaning": "essen"}, {"Word": "to drink", "Meaning": "trinken"},
+        {"Word": "to sleep", "Meaning": "schlafen"}, {"Word": "to buy", "Meaning": "kaufen"}, {"Word": "to help", "Meaning": "helfen"}, {"Word": "to know", "Meaning": "wissen, kennen"}, {"Word": "to think", "Meaning": "denken, glauben"},
+        {"Word": "to understand", "Meaning": "verstehen"}, {"Word": "to ask", "Meaning": "fragen"}, {"Word": "to answer", "Meaning": "antworten"}, {"Word": "to open", "Meaning": "öffnen"}, {"Word": "to close", "Meaning": "schließen"},
+        {"Word": "money", "Meaning": "Geld"}, {"Word": "shop", "Meaning": "Geschäft, Laden"}, {"Word": "train", "Meaning": "Zug"}, {"Word": "plane", "Meaning": "Flugzeug"}, {"Word": "holiday", "Meaning": "Urlaub, Ferien"},
+        {"Word": "weather", "Meaning": "Wetter"}, {"Word": "sun", "Meaning": "Sonne"}, {"Word": "rain", "Meaning": "Regen"}, {"Word": "music", "Meaning": "Musik"}, {"Word": "game", "Meaning": "Spiel"},
+        {"Word": "question", "Meaning": "Frage"}, {"Word": "answer", "Meaning": "Antwort"}, {"Word": "because", "Meaning": "weil"}, {"Word": "together", "Meaning": "zusammen, gemeinsam"}, {"Word": "please", "Meaning": "bitte"},
+        {"Word": "thank you", "Meaning": "danke"}, {"Word": "excuse me", "Meaning": "Entschuldigung"}, {"Word": "welcome", "Meaning": "willkommen"}, {"Word": "good luck", "Meaning": "viel Glück"}, {"Word": "see you soon", "Meaning": "bis bald"}
+      ],
+      ru: [
+        {"Word": "привет", "Meaning": "hallo"}, {"Word": "здравствуйте", "Meaning": "guten Tag"}, {"Word": "спасибо", "Meaning": "danke"}, {"Word": "пожалуйста", "Meaning": "bitte, gern geschehen"}, {"Word": "да", "Meaning": "ja"},
+        {"Word": "нет", "Meaning": "nein"}, {"Word": "извините", "Meaning": "Entschuldigung"}, {"Word": "до свидания", "Meaning": "auf Wiedersehen"}, {"Word": "пока", "Meaning": "tschüss"}, {"Word": "хорошо", "Meaning": "gut, in Ordnung"},
+        {"Word": "плохо", "Meaning": "schlecht"}, {"Word": "дом", "Meaning": "Haus"}, {"Word": "квартира", "Meaning": "Wohnung"}, {"Word": "комната", "Meaning": "Zimmer"}, {"Word": "школа", "Meaning": "Schule"},
+        {"Word": "учитель", "Meaning": "Lehrer"}, {"Word": "ученик", "Meaning": "Schüler"}, {"Word": "книга", "Meaning": "Buch"}, {"Word": "тетрадь", "Meaning": "Heft"}, {"Word": "ручка", "Meaning": "Stift, Kugelschreiber"},
+        {"Word": "стол", "Meaning": "Tisch"}, {"Word": "стул", "Meaning": "Stuhl"}, {"Word": "окно", "Meaning": "Fenster"}, {"Word": "дверь", "Meaning": "Tür"}, {"Word": "семья", "Meaning": "Familie"},
+        {"Word": "мама", "Meaning": "Mama, Mutter"}, {"Word": "папа", "Meaning": "Papa, Vater"}, {"Word": "брат", "Meaning": "Bruder"}, {"Word": "сестра", "Meaning": "Schwester"}, {"Word": "друг", "Meaning": "Freund"},
+        {"Word": "подруга", "Meaning": "Freundin"}, {"Word": "человек", "Meaning": "Mensch, Person"}, {"Word": "ребёнок", "Meaning": "Kind"}, {"Word": "собака", "Meaning": "Hund"}, {"Word": "кошка", "Meaning": "Katze"},
+        {"Word": "вода", "Meaning": "Wasser"}, {"Word": "хлеб", "Meaning": "Brot"}, {"Word": "молоко", "Meaning": "Milch"}, {"Word": "чай", "Meaning": "Tee"}, {"Word": "кофе", "Meaning": "Kaffee"},
+        {"Word": "яблоко", "Meaning": "Apfel"}, {"Word": "еда", "Meaning": "Essen"}, {"Word": "город", "Meaning": "Stadt"}, {"Word": "улица", "Meaning": "Straße"}, {"Word": "страна", "Meaning": "Land"},
+        {"Word": "магазин", "Meaning": "Geschäft, Laden"}, {"Word": "машина", "Meaning": "Auto"}, {"Word": "автобус", "Meaning": "Bus"}, {"Word": "поезд", "Meaning": "Zug"}, {"Word": "самолёт", "Meaning": "Flugzeug"},
+        {"Word": "время", "Meaning": "Zeit"}, {"Word": "день", "Meaning": "Tag"}, {"Word": "ночь", "Meaning": "Nacht"}, {"Word": "утро", "Meaning": "Morgen"}, {"Word": "вечер", "Meaning": "Abend"},
+        {"Word": "сегодня", "Meaning": "heute"}, {"Word": "завтра", "Meaning": "morgen"}, {"Word": "вчера", "Meaning": "gestern"}, {"Word": "всегда", "Meaning": "immer"}, {"Word": "никогда", "Meaning": "nie, niemals"},
+        {"Word": "иногда", "Meaning": "manchmal"}, {"Word": "часто", "Meaning": "oft"}, {"Word": "большой", "Meaning": "groß"}, {"Word": "маленький", "Meaning": "klein"}, {"Word": "новый", "Meaning": "neu"},
+        {"Word": "старый", "Meaning": "alt"}, {"Word": "красивый", "Meaning": "schön"}, {"Word": "быстрый", "Meaning": "schnell"}, {"Word": "медленный", "Meaning": "langsam"}, {"Word": "холодно", "Meaning": "kalt"},
+        {"Word": "тепло", "Meaning": "warm"}, {"Word": "я", "Meaning": "ich"}, {"Word": "ты", "Meaning": "du"}, {"Word": "он", "Meaning": "er"}, {"Word": "она", "Meaning": "sie"},
+        {"Word": "мы", "Meaning": "wir"}, {"Word": "вы", "Meaning": "ihr, Sie"}, {"Word": "они", "Meaning": "sie (Plural)"}, {"Word": "идти", "Meaning": "gehen"}, {"Word": "работать", "Meaning": "arbeiten"},
+        {"Word": "учиться", "Meaning": "lernen"}, {"Word": "читать", "Meaning": "lesen"}, {"Word": "писать", "Meaning": "schreiben"}, {"Word": "говорить", "Meaning": "sprechen"}, {"Word": "понимать", "Meaning": "verstehen"},
+        {"Word": "знать", "Meaning": "wissen, kennen"}, {"Word": "видеть", "Meaning": "sehen"}, {"Word": "слушать", "Meaning": "hören, zuhören"}, {"Word": "есть", "Meaning": "essen"}, {"Word": "пить", "Meaning": "trinken"},
+        {"Word": "спать", "Meaning": "schlafen"}, {"Word": "играть", "Meaning": "spielen"}, {"Word": "покупать", "Meaning": "kaufen"}, {"Word": "помогать", "Meaning": "helfen"}, {"Word": "любить", "Meaning": "lieben, mögen"},
+        {"Word": "деньги", "Meaning": "Geld"}, {"Word": "погода", "Meaning": "Wetter"}, {"Word": "солнце", "Meaning": "Sonne"}, {"Word": "музыка", "Meaning": "Musik"}, {"Word": "вопрос", "Meaning": "Frage"}
+      ],
+      es: [
+        {"Word": "hola", "Meaning": "hallo"}, {"Word": "adiós", "Meaning": "auf Wiedersehen"}, {"Word": "gracias", "Meaning": "danke"}, {"Word": "por favor", "Meaning": "bitte"}, {"Word": "sí", "Meaning": "ja"},
+        {"Word": "no", "Meaning": "nein"}, {"Word": "perdón", "Meaning": "Entschuldigung"}, {"Word": "buenos días", "Meaning": "guten Morgen, guten Tag"}, {"Word": "buenas noches", "Meaning": "gute Nacht, guten Abend"}, {"Word": "hasta luego", "Meaning": "bis später"},
+        {"Word": "la casa", "Meaning": "das Haus"}, {"Word": "el coche", "Meaning": "das Auto"}, {"Word": "el libro", "Meaning": "das Buch"}, {"Word": "la escuela", "Meaning": "die Schule"}, {"Word": "el profesor", "Meaning": "der Lehrer"},
+        {"Word": "el amigo", "Meaning": "der Freund"}, {"Word": "la amiga", "Meaning": "die Freundin"}, {"Word": "la familia", "Meaning": "die Familie"}, {"Word": "la madre", "Meaning": "die Mutter"}, {"Word": "el padre", "Meaning": "der Vater"},
+        {"Word": "el hermano", "Meaning": "der Bruder"}, {"Word": "la hermana", "Meaning": "die Schwester"}, {"Word": "el perro", "Meaning": "der Hund"}, {"Word": "el gato", "Meaning": "die Katze"}, {"Word": "el agua", "Meaning": "das Wasser"},
+        {"Word": "el pan", "Meaning": "das Brot"}, {"Word": "la leche", "Meaning": "die Milch"}, {"Word": "el café", "Meaning": "der Kaffee"}, {"Word": "la mesa", "Meaning": "der Tisch"}, {"Word": "la silla", "Meaning": "der Stuhl"},
+        {"Word": "la ciudad", "Meaning": "die Stadt"}, {"Word": "la calle", "Meaning": "die Straße"}, {"Word": "el país", "Meaning": "das Land"}, {"Word": "el tiempo", "Meaning": "die Zeit, das Wetter"}, {"Word": "el día", "Meaning": "der Tag"},
+        {"Word": "la noche", "Meaning": "die Nacht"}, {"Word": "hoy", "Meaning": "heute"}, {"Word": "mañana", "Meaning": "morgen"}, {"Word": "ayer", "Meaning": "gestern"}, {"Word": "siempre", "Meaning": "immer"},
+        {"Word": "nunca", "Meaning": "nie, niemals"}, {"Word": "a veces", "Meaning": "manchmal"}, {"Word": "grande", "Meaning": "groß"}, {"Word": "pequeño", "Meaning": "klein"}, {"Word": "bueno", "Meaning": "gut"},
+        {"Word": "malo", "Meaning": "schlecht"}, {"Word": "nuevo", "Meaning": "neu"}, {"Word": "viejo", "Meaning": "alt"}, {"Word": "feliz", "Meaning": "glücklich"}, {"Word": "bonito", "Meaning": "schön, hübsch"},
+        {"Word": "rápido", "Meaning": "schnell"}, {"Word": "fácil", "Meaning": "einfach, leicht"}, {"Word": "difícil", "Meaning": "schwierig"}, {"Word": "importante", "Meaning": "wichtig"}, {"Word": "hablar", "Meaning": "sprechen"},
+        {"Word": "comer", "Meaning": "essen"}, {"Word": "beber", "Meaning": "trinken"}, {"Word": "vivir", "Meaning": "leben, wohnen"}, {"Word": "trabajar", "Meaning": "arbeiten"}, {"Word": "estudiar", "Meaning": "lernen, studieren"},
+        {"Word": "leer", "Meaning": "lesen"}, {"Word": "escribir", "Meaning": "schreiben"}, {"Word": "ir", "Meaning": "gehen, fahren"}, {"Word": "venir", "Meaning": "kommen"}, {"Word": "ver", "Meaning": "sehen"},
+        {"Word": "escuchar", "Meaning": "hören, zuhören"}, {"Word": "comprar", "Meaning": "kaufen"}, {"Word": "ayudar", "Meaning": "helfen"}, {"Word": "saber", "Meaning": "wissen"}, {"Word": "entender", "Meaning": "verstehen"},
+        {"Word": "el dinero", "Meaning": "das Geld"}, {"Word": "la tienda", "Meaning": "das Geschäft"}, {"Word": "el tren", "Meaning": "der Zug"}, {"Word": "el avión", "Meaning": "das Flugzeug"}, {"Word": "el sol", "Meaning": "die Sonne"},
+        {"Word": "la música", "Meaning": "die Musik"}, {"Word": "el juego", "Meaning": "das Spiel"}, {"Word": "la pregunta", "Meaning": "die Frage"}, {"Word": "la respuesta", "Meaning": "die Antwort"}, {"Word": "porque", "Meaning": "weil"},
+        {"Word": "juntos", "Meaning": "zusammen"}, {"Word": "aquí", "Meaning": "hier"}, {"Word": "allí", "Meaning": "dort"}, {"Word": "ahora", "Meaning": "jetzt"}, {"Word": "mucho", "Meaning": "viel"},
+        {"Word": "poco", "Meaning": "wenig"}, {"Word": "todo", "Meaning": "alles"}, {"Word": "nada", "Meaning": "nichts"}, {"Word": "uno", "Meaning": "eins"}, {"Word": "dos", "Meaning": "zwei"},
+        {"Word": "tres", "Meaning": "drei"}, {"Word": "cuatro", "Meaning": "vier"}, {"Word": "cinco", "Meaning": "fünf"}, {"Word": "seis", "Meaning": "sechs"}, {"Word": "siete", "Meaning": "sieben"},
+        {"Word": "ocho", "Meaning": "acht"}, {"Word": "nueve", "Meaning": "neun"}, {"Word": "diez", "Meaning": "zehn"}, {"Word": "bienvenido", "Meaning": "willkommen"}, {"Word": "buen viaje", "Meaning": "gute Reise"}
+      ],
+      la: [
+        {"Word": "salve", "Meaning": "sei gegrüßt, hallo"}, {"Word": "vale", "Meaning": "leb wohl, tschüss"}, {"Word": "ita", "Meaning": "ja, so"}, {"Word": "non", "Meaning": "nicht, nein"}, {"Word": "et", "Meaning": "und, auch"},
+        {"Word": "sed", "Meaning": "aber, sondern"}, {"Word": "nam", "Meaning": "denn"}, {"Word": "quod", "Meaning": "weil, dass"}, {"Word": "cum", "Meaning": "mit, als, weil"}, {"Word": "in", "Meaning": "in, auf, nach"},
+        {"Word": "ad", "Meaning": "zu, bei, nach"}, {"Word": "ex", "Meaning": "aus, von"}, {"Word": "per", "Meaning": "durch"}, {"Word": "pro", "Meaning": "für, vor"}, {"Word": "sine", "Meaning": "ohne"},
+        {"Word": "dominus", "Meaning": "Herr"}, {"Word": "domina", "Meaning": "Herrin"}, {"Word": "servus", "Meaning": "Sklave, Diener"}, {"Word": "serva", "Meaning": "Sklavin, Dienerin"}, {"Word": "amicus", "Meaning": "Freund"},
+        {"Word": "amica", "Meaning": "Freundin"}, {"Word": "puer", "Meaning": "Junge"}, {"Word": "puella", "Meaning": "Mädchen"}, {"Word": "vir", "Meaning": "Mann"}, {"Word": "femina", "Meaning": "Frau"},
+        {"Word": "pater", "Meaning": "Vater"}, {"Word": "mater", "Meaning": "Mutter"}, {"Word": "filius", "Meaning": "Sohn"}, {"Word": "filia", "Meaning": "Tochter"}, {"Word": "frater", "Meaning": "Bruder"},
+        {"Word": "soror", "Meaning": "Schwester"}, {"Word": "homo", "Meaning": "Mensch"}, {"Word": "rex", "Meaning": "König"}, {"Word": "deus", "Meaning": "Gott"}, {"Word": "populus", "Meaning": "Volk"},
+        {"Word": "urbs", "Meaning": "Stadt"}, {"Word": "villa", "Meaning": "Landhaus, Haus"}, {"Word": "via", "Meaning": "Weg, Straße"}, {"Word": "forum", "Meaning": "Marktplatz, Forum"}, {"Word": "templum", "Meaning": "Tempel"},
+        {"Word": "aqua", "Meaning": "Wasser"}, {"Word": "ignis", "Meaning": "Feuer"}, {"Word": "terra", "Meaning": "Erde, Land"}, {"Word": "caelum", "Meaning": "Himmel"}, {"Word": "sol", "Meaning": "Sonne"},
+        {"Word": "dies", "Meaning": "Tag"}, {"Word": "nox", "Meaning": "Nacht"}, {"Word": "annus", "Meaning": "Jahr"}, {"Word": "tempus", "Meaning": "Zeit"}, {"Word": "vita", "Meaning": "Leben"},
+        {"Word": "mors", "Meaning": "Tod"}, {"Word": "bellum", "Meaning": "Krieg"}, {"Word": "pax", "Meaning": "Frieden"}, {"Word": "liber", "Meaning": "Buch"}, {"Word": "verbum", "Meaning": "Wort"},
+        {"Word": "nomen", "Meaning": "Name"}, {"Word": "magnus", "Meaning": "groß"}, {"Word": "parvus", "Meaning": "klein"}, {"Word": "bonus", "Meaning": "gut"}, {"Word": "malus", "Meaning": "schlecht, böse"},
+        {"Word": "novus", "Meaning": "neu"}, {"Word": "antiquus", "Meaning": "alt"}, {"Word": "pulcher", "Meaning": "schön"}, {"Word": "fortis", "Meaning": "tapfer, stark"}, {"Word": "felix", "Meaning": "glücklich"},
+        {"Word": "multi", "Meaning": "viele"}, {"Word": "omnes", "Meaning": "alle"}, {"Word": "semper", "Meaning": "immer"}, {"Word": "numquam", "Meaning": "niemals"}, {"Word": "saepe", "Meaning": "oft"},
+        {"Word": "nunc", "Meaning": "jetzt"}, {"Word": "tum", "Meaning": "damals, dann"}, {"Word": "hic", "Meaning": "hier"}, {"Word": "ibi", "Meaning": "dort"}, {"Word": "cur", "Meaning": "warum"},
+        {"Word": "quis", "Meaning": "wer"}, {"Word": "quid", "Meaning": "was"}, {"Word": "esse", "Meaning": "sein"}, {"Word": "habere", "Meaning": "haben"}, {"Word": "amare", "Meaning": "lieben"},
+        {"Word": "videre", "Meaning": "sehen"}, {"Word": "audire", "Meaning": "hören"}, {"Word": "dicere", "Meaning": "sagen"}, {"Word": "facere", "Meaning": "machen, tun"}, {"Word": "venire", "Meaning": "kommen"},
+        {"Word": "ire", "Meaning": "gehen"}, {"Word": "dare", "Meaning": "geben"}, {"Word": "legere", "Meaning": "lesen"}, {"Word": "scribere", "Meaning": "schreiben"}, {"Word": "scire", "Meaning": "wissen"},
+        {"Word": "posse", "Meaning": "können"}, {"Word": "velle", "Meaning": "wollen"}, {"Word": "timere", "Meaning": "fürchten"}, {"Word": "ridere", "Meaning": "lachen"}, {"Word": "clamare", "Meaning": "rufen, schreien"},
+        {"Word": "pugnare", "Meaning": "kämpfen"}, {"Word": "vincere", "Meaning": "siegen, besiegen"}, {"Word": "laborare", "Meaning": "arbeiten"}, {"Word": "rogare", "Meaning": "fragen, bitten"}, {"Word": "respondere", "Meaning": "antworten"}
+      ]
+    };
+
+    const CYRILLIC_ALPHABET = [
+      'а', 'б', 'в', 'г', 'д', 'е', 'ё', 'ж', 'з', 'и', 'й',
+      'к', 'л', 'м', 'н', 'о', 'п', 'р', 'с', 'т', 'у', 'ф',
+      'х', 'ц', 'ч', 'ш', 'щ', 'ъ', 'ы', 'ь', 'э', 'ю', 'я'
+    ];
+
+    // =========================================================================
+    // 2. CONFIGURATION, MULTI-LANGUAGE DECK STORAGE & STATE
+    // =========================================================================
+    const MASTERY_TARGET = 5;
+    const MIN_CARD_GAP = 10;
+
+    const KEYS = {
+      multiDecks: 'vokabelcoach_multidecks_v3',
+      legacySingleDeck: 'vokabelcoach_deck_marco_v2',
+      apiKey: 'vokabelcoach_gemini_apikey',
+      theme: 'vokabelcoach_theme'
+    };
+
+    let appState = {
+      activeDeckId: 'fr',
+      decks: {}
+    };
+
+    let currentMode = 'mix';
+    let currentDirection = 'both';
+    let currentQuestion = null;
+    let cyrillicKeyboardVisible = true;
+
+    let selectedPhotoBase64 = null;
+    let selectedPhotoMime = 'image/jpeg';
+    let extractedPairs = [];
+    let editingTargetIndex = -1;
+
+    let recognition = null;
+    let isRecording = false;
+    let audioCtx = null;
+    let cachedVoices = {};
+    let fallbackAudioEl = null;
+
+    // =========================================================================
+    // 3. INITIALIZATION & PERSISTENCE
+    // =========================================================================
+    function showStartupNotice(msg) {
+      try {
+        const fbTitle = document.getElementById('feedback-title');
+        const fbDetail = document.getElementById('feedback-detail');
+        if (fbTitle) fbTitle.textContent = msg;
+        if (fbDetail) {
+          fbDetail.textContent = 'Standarddaten wurden geladen.';
+          fbDetail.classList.remove('hidden');
+        }
+      } catch (_) {}
+    }
+
+    function initApp() {
+      try {
+        initDarkMode();
+        initAudioEngine();
+        loadAllDecks();
+        renderLanguageTabs();
+        applyActiveLanguageUI();
+        setupKeyboardShortcuts();
+        updateHeaderStats();
+        loadNextQuestion();
+      } catch (err) {
+        console.error('Init error:', err);
+        appState.decks = { fr: createDefaultFrenchDeck() };
+        appState.activeDeckId = 'fr';
+        try {
+          renderLanguageTabs();
+          applyActiveLanguageUI();
+          setupKeyboardShortcuts();
+          updateHeaderStats();
+          loadNextQuestion();
+          showStartupNotice('Hinweis beim Laden des Speicherstands');
+        } catch (fallbackErr) {
+          console.error('Fallback init error:', fallbackErr);
+        }
+      } finally {
+        refreshIcons();
+      }
+    }
+
+    function refreshIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (e) {}
+    }
+
+    function createDefaultFrenchDeck(vocabList = INITIAL_VOCAB_FR, progressMap = {}, streak = 0) {
+      return {
+        id: 'fr',
+        name: 'Französisch',
+        flag: '🇫🇷',
+        speechLang: 'fr-FR',
+        ttsCode: 'fr',
+        accents: ['é', 'è', 'ê', 'à', 'ç', 'ô', 'û', 'ï'],
+        vocabList,
+        progressMap,
+        streak,
+        requeueList: [],
+        recentHistory: []
+      };
+    }
+
+    function loadAllDecks() {
+      try {
+        const rawMulti = localStorage.getItem(KEYS.multiDecks);
+        if (rawMulti) {
+          const parsed = JSON.parse(rawMulti);
+          if (parsed && parsed.decks && Object.keys(parsed.decks).length > 0) {
+            appState.decks = parsed.decks;
+            appState.activeDeckId = parsed.activeDeckId && appState.decks[parsed.activeDeckId]
+              ? parsed.activeDeckId
+              : Object.keys(appState.decks)[0];
+            normalizeDecksStructure();
+            return;
+          }
+        }
+
+        const rawLegacy = localStorage.getItem(KEYS.legacySingleDeck);
+        if (rawLegacy) {
+          const leg = JSON.parse(rawLegacy);
+          appState.decks = {
+            fr: createDefaultFrenchDeck(
+              Array.isArray(leg.vocabList) && leg.vocabList.length ? leg.vocabList : INITIAL_VOCAB_FR,
+              leg.progressMap || {},
+              leg.streak || 0
+            )
+          };
+          appState.activeDeckId = 'fr';
+          saveAllDecks();
+          return;
+        }
+      } catch (e) {}
+
+      appState.decks = { fr: createDefaultFrenchDeck() };
+      appState.activeDeckId = 'fr';
+      saveAllDecks();
+    }
+
+    function normalizeDecksStructure() {
+      Object.values(appState.decks).forEach(d => {
+        if (!Array.isArray(d.vocabList)) d.vocabList = [];
+        if (!d.progressMap || typeof d.progressMap !== 'object') d.progressMap = {};
+        if (typeof d.streak !== 'number') d.streak = 0;
+        if (!Array.isArray(d.requeueList)) d.requeueList = [];
+        if (!Array.isArray(d.recentHistory)) d.recentHistory = [];
+        if (!Array.isArray(d.accents)) d.accents = [];
+      });
+    }
+
+    function saveAllDecks() {
+      try {
+        localStorage.setItem(KEYS.multiDecks, JSON.stringify(appState));
+      } catch (e) {}
+      updateHeaderStats();
+    }
+
+    function getActiveDeck() {
+      if (!appState.decks[appState.activeDeckId]) {
+        const firstKey = Object.keys(appState.decks)[0];
+        if (firstKey) appState.activeDeckId = firstKey;
+        else appState.decks.fr = createDefaultFrenchDeck();
+      }
+      return appState.decks[appState.activeDeckId];
+    }
+
+    function getProgress(deck, word) {
+      const p = deck.progressMap[word];
+      if (!p) return { flDe: 0, deFl: 0 };
+      if (typeof p.flDe === 'number' && typeof p.deFl === 'number') {
+        return { flDe: p.flDe, deFl: p.deFl };
+      }
+      const legacyBox = typeof p.box === 'number' ? p.box : 0;
+      const half = Math.min(MASTERY_TARGET, legacyBox);
+      return { flDe: half, deFl: half };
+    }
+
+    function isWordMastered(deck, word) {
+      const p = getProgress(deck, word);
+      return p.flDe >= MASTERY_TARGET && p.deFl >= MASTERY_TARGET;
+    }
+
+    function updateHeaderStats() {
+      const deck = getActiveDeck();
+      const total = deck.vocabList.length;
+      let mastered = 0;
+      deck.vocabList.forEach(v => {
+        if (isWordMastered(deck, v.Word)) mastered++;
+      });
+      document.getElementById('stat-mastered').textContent = mastered;
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-streak').textContent = deck.streak;
+    }
+
+    // =========================================================================
+    // 4. LANGUAGE TABS MANAGEMENT
+    // =========================================================================
+    function renderLanguageTabs() {
+      const bar = document.getElementById('lang-tabs-bar');
+      if (!bar) return;
+      bar.innerHTML = '';
+
+      Object.values(appState.decks).forEach(d => {
+        const active = d.id === appState.activeDeckId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => switchLanguageDeck(d.id);
+        btn.className = active
+          ? 'px-2.5 sm:px-3 py-1 rounded-lg text-xs font-extrabold transition-all bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs flex items-center gap-1.5 flex-shrink-0'
+          : 'px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5 flex-shrink-0';
+        btn.innerHTML = `<span>${escapeHtml(d.flag || '📚')}</span><span>${escapeHtml(d.name)}</span>`;
+        bar.appendChild(btn);
+      });
+    }
+
+    function switchLanguageDeck(deckId) {
+      if (!appState.decks[deckId] || appState.activeDeckId === deckId) return;
+      stopSpeechRecognition();
+      appState.activeDeckId = deckId;
+      saveAllDecks();
+      renderLanguageTabs();
+      applyActiveLanguageUI();
+      loadNextQuestion();
+    }
+
+    function applyActiveLanguageUI() {
+      const deck = getActiveDeck();
+      const flag = deck.flag || '🌍';
+
+      const fldePill = document.getElementById('dir-pill-flde');
+      const deflPill = document.getElementById('dir-pill-defl');
+      const badgeFlde = document.getElementById('badge-flag-flde');
+      const badgeDefl = document.getElementById('badge-flag-defl');
+      if (fldePill) fldePill.textContent = `${flag} → 🇩🇪`;
+      if (deflPill) deflPill.textContent = `🇩🇪 → ${flag}`;
+      if (badgeFlde) badgeFlde.textContent = `${flag}→🇩🇪`;
+      if (badgeDefl) badgeDefl.textContent = `🇩🇪→${flag}`;
+
+      renderAccentButtons();
+      renderCyrillicKeyboard();
+      refreshIcons();
+    }
+
+    function openAddLanguageModal() {
+      document.getElementById('custom-lang-name').value = '';
+      document.getElementById('custom-lang-flag').value = '📚';
+      renderExistingLanguagesInModal();
+      document.getElementById('addlang-modal').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function renderExistingLanguagesInModal() {
+      const listEl = document.getElementById('existing-langs-list');
+      if (!listEl) return;
+      const decks = Object.values(appState.decks);
+      const canDelete = decks.length > 1;
+      listEl.innerHTML = '';
+
+      decks.forEach(d => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700 text-xs';
+        row.innerHTML = `
+          <div class="flex items-center gap-2 font-bold">
+            <span>${escapeHtml(d.flag || '📚')}</span>
+            <span>${escapeHtml(d.name)}</span>
+            <span class="text-[11px] font-normal text-slate-400">(${d.vocabList.length} Vokabeln)</span>
+          </div>
+          ${canDelete
+            ? `<button type="button" onclick="deleteLanguageById('${escapeJs(d.id)}')" class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 font-bold text-[11px] inline-flex items-center gap-1 transition-colors"><i data-lucide="trash-2" class="w-3 h-3 stroke-[2.2]"></i><span>Löschen</span></button>`
+            : `<span class="text-[10px] text-slate-400">Aktiv</span>`
+          }
+        `;
+        listEl.appendChild(row);
+      });
+      refreshIcons();
+    }
+
+    function deleteLanguageById(deckId) {
+      const decks = Object.values(appState.decks);
+      if (decks.length <= 1 || !appState.decks[deckId]) return;
+      const target = appState.decks[deckId];
+      openConfirmDialog(
+        `Fach „${target.name}“ löschen?`,
+        `Möchtest du das Fach „${target.name}“ (${target.vocabList.length} Vokabeln) wirklich entfernen?`,
+        () => {
+          delete appState.decks[deckId];
+          if (appState.activeDeckId === deckId) {
+            appState.activeDeckId = Object.keys(appState.decks)[0];
+          }
+          saveAllDecks();
+          renderLanguageTabs();
+          applyActiveLanguageUI();
+          renderExistingLanguagesInModal();
+          loadNextQuestion();
+        }
+      );
+    }
+
+    function closeAddLanguageModal() {
+      document.getElementById('addlang-modal').classList.add('hidden');
+    }
+
+    function detectLanguageConfig(name) {
+      const lower = name.toLowerCase();
+      if (lower.includes('englisch') || lower.includes('english')) {
+        return { flag: '🇬🇧', speechLang: 'en-GB', ttsCode: 'en', accents: [] };
+      }
+      if (lower.includes('latein') || lower.includes('latin')) {
+        return { flag: '🏛️', speechLang: 'it-IT', ttsCode: 'la', accents: ['ā', 'ē', 'ī', 'ō', 'ū', 'ȳ'] };
+      }
+      if (lower.includes('spanisch') || lower.includes('español')) {
+        return { flag: '🇪🇸', speechLang: 'es-ES', ttsCode: 'es', accents: ['á', 'é', 'í', 'ó', 'ú', 'ñ', 'ü', '¿', '¡'] };
+      }
+      if (lower.includes('russisch') || lower.includes('рус')) {
+        return { flag: '🇷🇺', speechLang: 'ru-RU', ttsCode: 'ru', accents: [] };
+      }
+      if (lower.includes('italienisch') || lower.includes('italiano')) {
+        return { flag: '🇮🇹', speechLang: 'it-IT', ttsCode: 'it', accents: ['à', 'è', 'é', 'ì', 'ò', 'ù'] };
+      }
+      if (lower.includes('franz') || lower.includes('français')) {
+        return { flag: '🇫🇷', speechLang: 'fr-FR', ttsCode: 'fr', accents: ['é', 'è', 'ê', 'à', 'ç', 'ô', 'û', 'ï'] };
+      }
+      return { flag: '📚', speechLang: 'en-US', ttsCode: 'en', accents: [] };
+    }
+
+    function createLanguageFromPreset(name, flag, speechLang, ttsCode, accents) {
+      const id = 'deck_' + Date.now();
+      const starterList = STARTER_VOCAB_BY_CODE[ttsCode]
+        ? JSON.parse(JSON.stringify(STARTER_VOCAB_BY_CODE[ttsCode]))
+        : [];
+
+      appState.decks[id] = {
+        id,
+        name,
+        flag,
+        speechLang,
+        ttsCode,
+        accents,
+        vocabList: starterList,
+        progressMap: {},
+        streak: 0,
+        requeueList: [],
+        recentHistory: []
+      };
+      appState.activeDeckId = id;
+      saveAllDecks();
+      closeAddLanguageModal();
+      renderLanguageTabs();
+      applyActiveLanguageUI();
+      loadNextQuestion();
+    }
+
+    function createCustomLanguage() {
+      const name = document.getElementById('custom-lang-name').value.trim();
+      if (!name) return;
+      const customFlag = document.getElementById('custom-lang-flag').value.trim();
+      const detected = detectLanguageConfig(name);
+      createLanguageFromPreset(
+        name,
+        customFlag || detected.flag,
+        detected.speechLang,
+        detected.ttsCode,
+        detected.accents
+      );
+    }
+
+    function loadStarterPackForActiveDeck() {
+      const deck = getActiveDeck();
+      const pack = STARTER_VOCAB_BY_CODE[deck.ttsCode];
+      if (!pack) return;
+      deck.vocabList = JSON.parse(JSON.stringify(pack));
+      saveAllDecks();
+      loadNextQuestion();
+    }
+
+    // =========================================================================
+    // 5. SPACED REPETITION ENGINE (5x PER DIRECTION + MIN 10 CARD GAP)
+    // =========================================================================
+    function setMode(mode) {
+      stopSpeechRecognition();
+      currentMode = mode;
+      document.querySelectorAll('.mode-pill').forEach(btn => {
+        const active = btn.dataset.mode === mode;
+        btn.className = active
+          ? 'mode-pill px-2.5 py-1 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white shadow-xs inline-flex items-center gap-1.5'
+          : 'mode-pill px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 inline-flex items-center gap-1.5';
+      });
+      loadNextQuestion();
+    }
+
+    function setDirection(dir) {
+      stopSpeechRecognition();
+      currentDirection = dir;
+      document.querySelectorAll('.dir-pill').forEach(btn => {
+        const active = btn.dataset.dir === dir;
+        btn.className = active
+          ? 'dir-pill px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 inline-flex items-center gap-1'
+          : 'dir-pill px-2 py-0.5 rounded-md text-[11px] font-bold text-slate-500 dark:text-slate-400';
+      });
+      loadNextQuestion();
+    }
+
+    function pickNextItem() {
+      const deck = getActiveDeck();
+      const list = deck.vocabList;
+      if (!list.length) return { item: null, isRequeue: false, forcedDir: null };
+
+      deck.requeueList.forEach(entry => {
+        if (typeof entry.wait === 'number' && entry.wait > 0) entry.wait -= 1;
+      });
+
+      const readyIdx = deck.requeueList.findIndex(entry => (entry.wait || 0) <= 0);
+      if (readyIdx !== -1) {
+        const entry = deck.requeueList.splice(readyIdx, 1)[0];
+        const found = list.find(v => v.Word === entry.word);
+        if (found) {
+          return { item: found, isRequeue: true, forcedDir: entry.dir || null };
+        }
+      }
+
+      const effectiveGap = Math.min(MIN_CARD_GAP, Math.max(0, list.length - 1));
+      const recentSet = new Set(deck.recentHistory.slice(-effectiveGap));
+
+      const unmastered = list.filter(v => !isWordMastered(deck, v.Word));
+      let pool = unmastered.length > 0 ? unmastered : list;
+
+      let nonRecentPool = pool.filter(v => !recentSet.has(v.Word));
+      if (nonRecentPool.length === 0) {
+        nonRecentPool = list.filter(v => !recentSet.has(v.Word));
+      }
+      if (nonRecentPool.length === 0) {
+        nonRecentPool = pool;
+      }
+
+      const weighted = [];
+      nonRecentPool.forEach(item => {
+        const p = getProgress(deck, item.Word);
+        const totalHits = p.flDe + p.deFl;
+        const weight = totalHits === 0 ? 4 : (totalHits < 6 ? 3 : 2);
+        for (let i = 0; i < weight; i++) weighted.push(item);
+      });
+
+      const chosen = weighted[Math.floor(Math.random() * weighted.length)] || nonRecentPool[0];
+      return { item: chosen, isRequeue: false, forcedDir: null };
+    }
+
+    function loadNextQuestion() {
+      stopSpeechRecognition();
+      const deck = getActiveDeck();
+      const { item, isRequeue, forcedDir } = pickNextItem();
+
+      const emptyBox = document.getElementById('empty-deck-box');
+      const promptCont = document.getElementById('prompt-container');
+      const feedbackBar = document.getElementById('feedback-bar');
+      const inlineEditBtn = document.getElementById('btn-inline-edit');
+
+      if (!item) {
+        currentQuestion = null;
+        emptyBox.classList.remove('hidden');
+        document.getElementById('empty-deck-flag').textContent = deck.flag || '📚';
+        document.getElementById('empty-deck-title').textContent = `Noch keine Vokabeln in ${deck.name}`;
+        document.getElementById('btn-load-starter-empty').classList.toggle('hidden', !STARTER_VOCAB_BY_CODE[deck.ttsCode]);
+        promptCont.classList.add('hidden');
+        document.getElementById('area-mc').classList.add('hidden');
+        document.getElementById('area-type').classList.add('hidden');
+        document.getElementById('area-speak').classList.add('hidden');
+        feedbackBar.classList.add('hidden');
+        inlineEditBtn.classList.add('hidden');
+        document.getElementById('dir-hits-flde').textContent = '0';
+        document.getElementById('dir-hits-defl').textContent = '0';
+        document.getElementById('task-badge').textContent = `${deck.flag || '📚'} ${deck.name}`;
+        refreshIcons();
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+      promptCont.classList.remove('hidden');
+      feedbackBar.classList.remove('hidden');
+      inlineEditBtn.classList.remove('hidden');
+
+      deck.recentHistory.push(item.Word);
+      if (deck.recentHistory.length > MIN_CARD_GAP + 5) {
+        deck.recentHistory = deck.recentHistory.slice(-(MIN_CARD_GAP + 5));
+      }
+
+      const prog = getProgress(deck, item.Word);
+
+      let dir = currentDirection;
+      if (dir === 'both') {
+        if (forcedDir) {
+          dir = forcedDir;
+        } else if (prog.flDe < MASTERY_TARGET && prog.deFl >= MASTERY_TARGET) {
+          dir = 'fl-de';
+        } else if (prog.deFl < MASTERY_TARGET && prog.flDe >= MASTERY_TARGET) {
+          dir = 'de-fl';
+        } else if (prog.flDe !== prog.deFl) {
+          dir = prog.flDe < prog.deFl ? 'fl-de' : 'de-fl';
+        } else {
+          dir = Math.random() < 0.5 ? 'fl-de' : 'de-fl';
+        }
+      }
+
+      let subMode = currentMode;
+      if (subMode === 'mix') {
+        const r = Math.random();
+        const minHits = Math.min(prog.flDe, prog.deFl);
+        if (minHits === 0) subMode = r < 0.65 ? 'mc' : 'type';
+        else if (minHits < 3) subMode = r < 0.45 ? 'mc' : (r < 0.85 ? 'type' : 'speak');
+        else subMode = r < 0.25 ? 'mc' : (r < 0.75 ? 'type' : 'speak');
+      }
+
+      if (deck.vocabList.length < 4 && subMode === 'mc') {
+        subMode = 'type';
+      }
+
+      currentQuestion = {
+        item,
+        dir,
+        subMode,
+        isRequeue,
+        answered: false,
+        selectedOption: null,
+        lastUserAnswer: ''
+      };
+
+      renderQuestionUI();
+    }
+
+    function renderQuestionUI() {
+      const { item, dir, subMode, isRequeue } = currentQuestion;
+      const deck = getActiveDeck();
+      const prog = getProgress(deck, item.Word);
+      const flag = deck.flag || '🌍';
+
+      const card = document.getElementById('quiz-card');
+      card.classList.remove('animate-pop', 'animate-shake');
+      void card.offsetWidth;
+      card.classList.add('animate-pop');
+
+      document.getElementById('requeue-badge').classList.toggle('hidden', !isRequeue);
+
+      document.getElementById('dir-hits-flde').textContent = prog.flDe;
+      document.getElementById('dir-hits-defl').textContent = prog.deFl;
+
+      const promptEl = document.getElementById('prompt-word');
+      const audioBtns = document.getElementById('audio-buttons');
+      const taskBadge = document.getElementById('task-badge');
+
+      if (dir === 'fl-de') {
+        promptEl.textContent = item.Word;
+        audioBtns.classList.remove('hidden');
+        taskBadge.textContent = subMode === 'mc'
+          ? `${flag} → 🇩🇪 Wähle die Bedeutung`
+          : (subMode === 'type' ? `${flag} → 🇩🇪 Tippe auf Deutsch` : `${flag} → 🇩🇪 Hören & Sprechen`);
+      } else {
+        promptEl.textContent = formatPrimaryGerman(item.Meaning);
+        audioBtns.classList.add('hidden');
+        taskBadge.textContent = subMode === 'mc'
+          ? `🇩🇪 → ${flag} Wähle auf ${deck.name}`
+          : (subMode === 'type' ? `🇩🇪 → ${flag} Schreibe auf ${deck.name}` : `🇩🇪 → ${flag} Sprich auf ${deck.name}`);
+      }
+
+      document.getElementById('area-mc').classList.add('hidden');
+      document.getElementById('area-type').classList.add('hidden');
+      document.getElementById('area-speak').classList.add('hidden');
+
+      const fbBar = document.getElementById('feedback-bar');
+      fbBar.className = 'flex-shrink-0 rounded-2xl p-3 sm:p-3.5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm transition-all';
+      document.getElementById('feedback-icon').classList.add('hidden');
+      document.getElementById('feedback-detail').classList.add('hidden');
+      document.getElementById('btn-override').classList.add('hidden');
+      document.getElementById('btn-skip').classList.remove('hidden');
+
+      const primaryBtn = document.getElementById('btn-primary');
+      primaryBtn.textContent = 'Prüfen';
+      primaryBtn.className = 'btn-3d flex-1 sm:flex-initial py-2.5 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-[0_3px_0_0_#3730a3]';
+
+      if (subMode === 'mc') {
+        document.getElementById('feedback-title').textContent = 'Wähle eine Antwort';
+        renderMultipleChoice();
+      } else if (subMode === 'type') {
+        document.getElementById('feedback-title').textContent = 'Tippe oder sprich die Antwort';
+        const area = document.getElementById('area-type');
+        area.classList.remove('hidden');
+
+        const isCyrillic = (deck.ttsCode === 'ru' || /russisch/i.test(deck.name)) && dir === 'de-fl';
+        document.getElementById('cyrillic-keyboard-wrapper').classList.toggle('hidden', !isCyrillic);
+        document.getElementById('accent-bar').classList.toggle('hidden', isCyrillic || !(deck.accents && deck.accents.length));
+
+        const input = document.getElementById('type-input');
+        input.value = '';
+        input.disabled = false;
+        setTimeout(() => input.focus(), 40);
+      } else {
+        document.getElementById('feedback-title').textContent = 'Sprich die Antwort ein';
+        const area = document.getElementById('area-speak');
+        area.classList.remove('hidden');
+        document.getElementById('speech-transcript').textContent = '';
+        document.getElementById('speak-instruction').textContent = dir === 'fl-de'
+          ? 'Tippe aufs Mikrofon und sage die deutsche Bedeutung.'
+          : `Tippe aufs Mikrofon und sprich das Wort auf ${deck.name}.`;
+      }
+      refreshIcons();
+    }
+
+    function switchSubModeToTyping() {
+      stopSpeechRecognition();
+      currentQuestion.subMode = 'type';
+      renderQuestionUI();
+    }
+
+    function formatPrimaryGerman(meaningStr) {
+      const parts = meaningStr.split(',').map(s => s.trim()).filter(Boolean);
+      return parts.slice(0, 2).join(' / ');
+    }
+
+    function renderMultipleChoice() {
+      const { item, dir } = currentQuestion;
+      const deck = getActiveDeck();
+      const container = document.getElementById('area-mc');
+      container.innerHTML = '';
+      container.classList.remove('hidden');
+
+      const correctText = dir === 'fl-de' ? formatPrimaryGerman(item.Meaning) : item.Word;
+      const distractors = [];
+      const shuffled = [...deck.vocabList].sort(() => Math.random() - 0.5);
+
+      for (const candidate of shuffled) {
+        if (candidate.Word === item.Word) continue;
+        const text = dir === 'fl-de' ? formatPrimaryGerman(candidate.Meaning) : candidate.Word;
+        if (text.toLowerCase() !== correctText.toLowerCase() && !distractors.includes(text)) {
+          distractors.push(text);
+        }
+        if (distractors.length === 3) break;
+      }
+
+      const options = [
+        { text: correctText, isCorrect: true },
+        ...distractors.map(t => ({ text: t, isCorrect: false }))
+      ].sort(() => Math.random() - 0.5);
+
+      options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.correct = opt.isCorrect ? '1' : '0';
+        btn.className = 'mc-option btn-3d w-full text-left p-2.5 sm:p-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/70 hover:border-indigo-400 dark:hover:border-indigo-500 font-bold text-xs sm:text-sm flex items-center gap-2.5 shadow-[0_2px_0_0_rgba(148,163,184,0.2)]';
+        btn.innerHTML = `
+          <span class="w-6 h-6 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-[11px] font-extrabold text-slate-400 flex-shrink-0">${idx + 1}</span>
+          <span class="flex-1 truncate">${escapeHtml(opt.text)}</span>
+        `;
+        btn.onclick = () => {
+          if (currentQuestion.answered) return;
+          currentQuestion.selectedOption = opt;
+          evaluateAnswer(opt.isCorrect, opt.text);
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // 6. TOLERANT ANSWER EVALUATION & OVERRIDE
+    // =========================================================================
+    function normalizeText(str) {
+      return str
+        .toLowerCase()
+        .replace(/\(.*?\)/g, ' ')
+        .replace(/[.,!?;:"„“”'’\-–—¿¡]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function stripArticles(str) {
+      return str.replace(/^(der|die|das|ein|eine|einen|einem|einer|le|la|l|les|un|une|des|the|a|an|to|el|la|los|las)\s+/i, '').trim();
+    }
+
+    function levenshtein(a, b) {
+      if (a === b) return 0;
+      const m = a.length, n = b.length;
+      if (!m) return n;
+      if (!n) return m;
+      const dp = Array.from({ length: m + 1 }, (_, i) => [i]);
+      for (let j = 1; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[m][n];
+    }
+
+    function checkTypedAnswer(userRaw, item, dir) {
+      const userNorm = normalizeText(userRaw);
+      if (!userNorm) return false;
+      const userNoArt = stripArticles(userNorm);
+
+      const targets = dir === 'fl-de'
+        ? item.Meaning.split(/[,;/]/).map(s => s.trim()).filter(Boolean)
+        : item.Word.split(/[,;/]/).map(s => s.trim()).filter(Boolean);
+
+      for (const target of targets) {
+        const targetNorm = normalizeText(target);
+        if (!targetNorm) continue;
+        const targetNoArt = stripArticles(targetNorm);
+
+        if (userNorm === targetNorm || userNoArt === targetNoArt) return true;
+
+        const maxLen = Math.max(userNoArt.length, targetNoArt.length);
+        const allowedTypos = maxLen >= 8 ? 2 : (maxLen >= 5 ? 1 : 0);
+        if (allowedTypos > 0 && levenshtein(userNoArt, targetNoArt) <= allowedTypos) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function handlePrimaryAction() {
+      if (!currentQuestion) return;
+      if (currentQuestion.answered) {
+        loadNextQuestion();
+        return;
+      }
+
+      if (currentQuestion.subMode === 'type') {
+        const val = document.getElementById('type-input').value.trim();
+        if (!val) {
+          document.getElementById('type-input').focus();
+          return;
+        }
+        const ok = checkTypedAnswer(val, currentQuestion.item, currentQuestion.dir);
+        evaluateAnswer(ok, val);
+      } else if (currentQuestion.subMode === 'speak') {
+        toggleSpeechRecognition('speak');
+      }
+    }
+
+    function handleSkip() {
+      if (!currentQuestion || currentQuestion.answered) return;
+      evaluateAnswer(false, '(Übersprungen)');
+    }
+
+    function evaluateAnswer(isCorrect, userAnswerText) {
+      currentQuestion.answered = true;
+      currentQuestion.lastUserAnswer = userAnswerText;
+      stopSpeechRecognition();
+
+      const { item, dir, subMode } = currentQuestion;
+      const deck = getActiveDeck();
+      const prog = getProgress(deck, item.Word);
+
+      if (isCorrect) {
+        if (dir === 'fl-de') prog.flDe = Math.min(MASTERY_TARGET, prog.flDe + 1);
+        else prog.deFl = Math.min(MASTERY_TARGET, prog.deFl + 1);
+
+        deck.progressMap[item.Word] = prog;
+        deck.streak += 1;
+        playSoundEffect('success');
+      } else {
+        if (dir === 'fl-de') prog.flDe = Math.max(0, prog.flDe - 1);
+        else prog.deFl = Math.max(0, prog.deFl - 1);
+
+        deck.progressMap[item.Word] = prog;
+        deck.streak = 0;
+
+        const existingIdx = deck.requeueList.findIndex(e => e.word === item.Word && e.dir === dir);
+        if (existingIdx !== -1) {
+          deck.requeueList[existingIdx].wait = MIN_CARD_GAP;
+        } else {
+          deck.requeueList.push({ word: item.Word, dir: dir, wait: MIN_CARD_GAP });
+        }
+        playSoundEffect('error');
+      }
+
+      saveAllDecks();
+      document.getElementById('dir-hits-flde').textContent = prog.flDe;
+      document.getElementById('dir-hits-defl').textContent = prog.deFl;
+
+      if (dir === 'de-fl') {
+        document.getElementById('audio-buttons').classList.remove('hidden');
+      }
+
+      if (subMode === 'mc') {
+        document.querySelectorAll('.mc-option').forEach(btn => {
+          btn.disabled = true;
+          const isOptCorrect = btn.dataset.correct === '1';
+          if (isOptCorrect) {
+            btn.className = 'mc-option w-full text-left p-2.5 sm:p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 font-extrabold text-xs sm:text-sm flex items-center gap-2.5';
+          } else if (currentQuestion.selectedOption && btn.textContent.includes(currentQuestion.selectedOption.text) && !isCorrect) {
+            btn.className = 'mc-option w-full text-left p-2.5 sm:p-3 rounded-xl border-2 border-rose-500 bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200 font-bold text-xs sm:text-sm flex items-center gap-2.5';
+          } else {
+            btn.classList.add('opacity-45');
+          }
+        });
+      } else if (subMode === 'type') {
+        const input = document.getElementById('type-input');
+        input.disabled = true;
+        input.classList.add(isCorrect ? 'border-emerald-500' : 'border-rose-500');
+      }
+
+      const fbBar = document.getElementById('feedback-bar');
+      const fbIcon = document.getElementById('feedback-icon');
+      const fbTitle = document.getElementById('feedback-title');
+      const fbDetail = document.getElementById('feedback-detail');
+      const primaryBtn = document.getElementById('btn-primary');
+      const overrideBtn = document.getElementById('btn-override');
+
+      document.getElementById('btn-skip').classList.add('hidden');
+      fbIcon.classList.remove('hidden');
+      fbDetail.classList.remove('hidden');
+
+      const expectedSolution = dir === 'fl-de' ? item.Meaning : item.Word;
+
+      if (isCorrect) {
+        const masteredNow = isWordMastered(deck, item.Word);
+        fbBar.className = 'flex-shrink-0 rounded-2xl p-3 sm:p-3.5 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-800 shadow-sm transition-all';
+        fbIcon.className = 'w-8 h-8 rounded-xl flex-shrink-0 flex items-center justify-center text-base font-extrabold bg-emerald-500 text-white';
+        fbIcon.textContent = '✓';
+        fbTitle.className = 'font-extrabold text-sm text-emerald-800 dark:text-emerald-200 truncate';
+        fbTitle.textContent = masteredNow
+          ? '★ Gemeistert! (5/5 in beide Richtungen)'
+          : `Richtig! (${dir === 'fl-de' ? prog.flDe : prog.deFl}/5 in dieser Richtung)`;
+        fbDetail.textContent = `${item.Word} = ${item.Meaning}`;
+        overrideBtn.classList.add('hidden');
+        primaryBtn.textContent = 'Weiter →';
+        primaryBtn.className = 'btn-3d flex-1 sm:flex-initial py-2.5 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm shadow-[0_3px_0_0_#059669]';
+      } else {
+        document.getElementById('quiz-card').classList.add('animate-shake');
+        fbBar.className = 'flex-shrink-0 rounded-2xl p-3 sm:p-3.5 bg-rose-50 dark:bg-rose-950/50 border border-rose-300 dark:border-rose-800 shadow-sm transition-all';
+        fbIcon.className = 'w-8 h-8 rounded-xl flex-shrink-0 flex items-center justify-center text-base font-extrabold bg-rose-500 text-white';
+        fbIcon.textContent = '✕';
+        fbTitle.className = 'font-extrabold text-sm text-rose-800 dark:text-rose-200 truncate';
+        fbTitle.textContent = `Richtig wäre: ${expectedSolution} (kommt in 10 Karten wieder)`;
+        fbDetail.textContent = `${item.Word} = ${item.Meaning}`;
+
+        if (subMode !== 'mc' && userAnswerText && userAnswerText !== '(Übersprungen)') {
+          overrideBtn.classList.remove('hidden');
+        } else {
+          overrideBtn.classList.add('hidden');
+        }
+
+        primaryBtn.textContent = 'Weiter →';
+        primaryBtn.className = 'btn-3d flex-1 sm:flex-initial py-2.5 px-5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-sm shadow-[0_3px_0_0_#be123c]';
+      }
+    }
+
+    function overrideAsCorrect() {
+      if (!currentQuestion || !currentQuestion.answered) return;
+      const { item, dir, lastUserAnswer } = currentQuestion;
+      const deck = getActiveDeck();
+
+      if (dir === 'fl-de' && lastUserAnswer && !lastUserAnswer.startsWith('(')) {
+        const cleanNew = lastUserAnswer.trim();
+        const existingParts = item.Meaning.split(',').map(s => s.trim().toLowerCase());
+        if (!existingParts.includes(cleanNew.toLowerCase())) {
+          item.Meaning = `${item.Meaning}, ${cleanNew}`;
+        }
+      }
+
+      const prog = getProgress(deck, item.Word);
+      if (dir === 'fl-de') prog.flDe = Math.min(MASTERY_TARGET, prog.flDe + 2);
+      else prog.deFl = Math.min(MASTERY_TARGET, prog.deFl + 2);
+
+      deck.progressMap[item.Word] = prog;
+      deck.streak += 1;
+      deck.requeueList = deck.requeueList.filter(e => !(e.word === item.Word && e.dir === dir));
+      saveAllDecks();
+
+      document.getElementById('dir-hits-flde').textContent = prog.flDe;
+      document.getElementById('dir-hits-defl').textContent = prog.deFl;
+
+      const fbBar = document.getElementById('feedback-bar');
+      const fbIcon = document.getElementById('feedback-icon');
+      const fbTitle = document.getElementById('feedback-title');
+      const fbDetail = document.getElementById('feedback-detail');
+      const primaryBtn = document.getElementById('btn-primary');
+
+      fbBar.className = 'flex-shrink-0 rounded-2xl p-3 sm:p-3.5 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-800 shadow-sm transition-all';
+      fbIcon.className = 'w-8 h-8 rounded-xl flex-shrink-0 flex items-center justify-center text-base font-extrabold bg-emerald-500 text-white';
+      fbIcon.textContent = '✓';
+      fbTitle.className = 'font-extrabold text-sm text-emerald-800 dark:text-emerald-200 truncate';
+      fbTitle.textContent = 'Als richtig gezählt & gespeichert!';
+      fbDetail.textContent = `${item.Word} = ${item.Meaning}`;
+      document.getElementById('btn-override').classList.add('hidden');
+      primaryBtn.className = 'btn-3d flex-1 sm:flex-initial py-2.5 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm shadow-[0_3px_0_0_#059669]';
+      playSoundEffect('success');
+    }
+
+    // =========================================================================
+    // 7. INLINE QUICK EDIT MODAL
+    // =========================================================================
+    function openInlineEditModal() {
+      if (!currentQuestion) return;
+      const deck = getActiveDeck();
+      editingTargetIndex = deck.vocabList.findIndex(v => v.Word === currentQuestion.item.Word);
+      if (editingTargetIndex === -1) return;
+
+      document.getElementById('edit-word-label').textContent = deck.name;
+      document.getElementById('edit-word-input').value = deck.vocabList[editingTargetIndex].Word;
+      document.getElementById('edit-meaning-input').value = deck.vocabList[editingTargetIndex].Meaning;
+      document.getElementById('edit-modal').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeInlineEditModal() {
+      document.getElementById('edit-modal').classList.add('hidden');
+      editingTargetIndex = -1;
+    }
+
+    function saveInlineEdit() {
+      if (editingTargetIndex === -1) return;
+      const deck = getActiveDeck();
+      const newWord = document.getElementById('edit-word-input').value.trim();
+      const newMeaning = document.getElementById('edit-meaning-input').value.trim();
+      if (!newWord || !newMeaning) return;
+
+      const oldWord = deck.vocabList[editingTargetIndex].Word;
+      if (oldWord !== newWord && deck.progressMap[oldWord]) {
+        deck.progressMap[newWord] = deck.progressMap[oldWord];
+        delete deck.progressMap[oldWord];
+      }
+
+      deck.vocabList[editingTargetIndex] = { Word: newWord, Meaning: newMeaning };
+      currentQuestion.item = deck.vocabList[editingTargetIndex];
+      saveAllDecks();
+      closeInlineEditModal();
+
+      if (currentQuestion.dir === 'fl-de') {
+        document.getElementById('prompt-word').textContent = newWord;
+      } else {
+        document.getElementById('prompt-word').textContent = formatPrimaryGerman(newMeaning);
+      }
+    }
+
+    // =========================================================================
+    // 8. KI-SCANNER (DYNAMIC FOR ACTIVE LANGUAGE + CYRILLIC SUPPORT)
+    // =========================================================================
+    function openScannerModal(defaultTab = 'photo') {
+      const deck = getActiveDeck();
+      document.getElementById('scanner-modal-title').innerHTML = `<i data-lucide="scan-line" class="w-5 h-5 text-indigo-500 stroke-[2.2]"></i><span>KI-Scanner (${escapeHtml(deck.flag || '📚')} ${escapeHtml(deck.name)})</span>`;
+      document.getElementById('preview-col-foreign').textContent = deck.name;
+
+      document.getElementById('scanner-status-box').classList.add('hidden');
+      document.getElementById('extracted-preview-section').classList.add('hidden');
+      document.getElementById('btn-save-extracted').classList.add('hidden');
+      extractedPairs = [];
+
+      const savedKey = localStorage.getItem(KEYS.apiKey) || '';
+      document.getElementById('gemini-key-input').value = savedKey;
+      document.getElementById('key-status-msg').textContent = savedKey
+        ? '✓ KI-Schlüssel ist auf diesem Gerät gespeichert.'
+        : 'Noch kein Schlüssel hinterlegt (für Foto-Scan erforderlich).';
+
+      switchScannerTab(defaultTab);
+      document.getElementById('scanner-modal').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeScannerModal() {
+      document.getElementById('scanner-modal').classList.add('hidden');
+    }
+
+    function switchScannerTab(tab) {
+      ['photo', 'text', 'setup'].forEach(t => {
+        const btn = document.getElementById(`scantab-${t}`);
+        const panel = document.getElementById(`scanpanel-${t}`);
+        const active = t === tab;
+        const mlClass = t === 'setup' ? 'ml-auto' : '';
+        btn.className = active
+          ? `scan-tab px-3 py-2 rounded-t-xl text-xs font-extrabold border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 bg-white dark:bg-slate-900 inline-flex items-center gap-1.5 ${mlClass}`
+          : `scan-tab px-3 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 inline-flex items-center gap-1.5 ${mlClass}`;
+        panel.classList.toggle('hidden', !active);
+      });
+    }
+
+    function saveGeminiApiKey() {
+      const val = document.getElementById('gemini-key-input').value.trim();
+      if (!val) {
+        localStorage.removeItem(KEYS.apiKey);
+        document.getElementById('key-status-msg').textContent = 'Schlüssel entfernt.';
+        return;
+      }
+      localStorage.setItem(KEYS.apiKey, val);
+      document.getElementById('key-status-msg').textContent = '✓ Gespeichert! Foto-Scan & KI-Aufräumen sind jetzt aktiv.';
+      showScannerStatus('✓ KI-Schlüssel erfolgreich gespeichert.', 'success');
+    }
+
+    function showScannerStatus(msg, type = 'info') {
+      const box = document.getElementById('scanner-status-box');
+      box.classList.remove('hidden', 'bg-indigo-50', 'text-indigo-700', 'bg-emerald-50', 'text-emerald-700', 'bg-rose-50', 'text-rose-700', 'dark:bg-indigo-950/60', 'dark:text-indigo-300', 'dark:bg-emerald-950/60', 'dark:text-emerald-300', 'dark:bg-rose-950/60', 'dark:text-rose-300');
+      if (type === 'error') {
+        box.classList.add('bg-rose-50', 'text-rose-700', 'dark:bg-rose-950/60', 'dark:text-rose-300');
+      } else if (type === 'success') {
+        box.classList.add('bg-emerald-50', 'text-emerald-700', 'dark:bg-emerald-950/60', 'dark:text-emerald-300');
+      } else {
+        box.classList.add('bg-indigo-50', 'text-indigo-700', 'dark:bg-indigo-950/60', 'dark:text-indigo-300');
+      }
+      box.textContent = msg;
+    }
+
+    function handlePhotoSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      loadImageFileIntoPreview(file);
+    }
+
+    function loadImageFileIntoPreview(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1400;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+            else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          selectedPhotoMime = 'image/jpeg';
+          selectedPhotoBase64 = dataUrl.split(',')[1];
+
+          document.getElementById('photo-preview-img').src = dataUrl;
+          document.getElementById('photo-preview-box').classList.remove('hidden');
+          document.getElementById('scanner-status-box').classList.add('hidden');
+          refreshIcons();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function pasteImageFromClipboard() {
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.read) {
+          showScannerStatus('Drücke einfach Strg+V (oder lange ins Fenster tippen → Einfügen), um ein kopiertes Bild einzufügen.', 'info');
+          return;
+        }
+        const items = await navigator.clipboard.read();
+        for (const item of items) {
+          const imgType = item.types.find(t => t.startsWith('image/'));
+          if (imgType) {
+            const blob = await item.getType(imgType);
+            loadImageFileIntoPreview(blob);
+            return;
+          }
+        }
+        showScannerStatus('Kein Bild in der Zwischenablage gefunden.', 'error');
+      } catch (e) {
+        showScannerStatus('Tipp: Drücke einfach Strg+V auf der Tastatur, um dein kopiertes Bild einzufügen.', 'info');
+      }
+    }
+
+    document.addEventListener('paste', (e) => {
+      if (document.getElementById('scanner-modal').classList.contains('hidden')) return;
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          e.preventDefault();
+          switchScannerTab('photo');
+          const file = item.getAsFile();
+          if (file) loadImageFileIntoPreview(file);
+          break;
+        }
+      }
+    });
+
+    async function callGeminiAPI(parts) {
+      const apiKey = localStorage.getItem(KEYS.apiKey);
+      if (!apiKey) {
+        switchScannerTab('setup');
+        showScannerStatus('Bitte hinterlege zuerst deinen kostenlosen Google AI Studio API-Key unter „KI-Schlüssel“.', 'error');
+        return null;
+      }
+
+      const hasImage = parts.some(p => p && p.inlineData);
+
+      const models = [
+        'gemini-3-flash-preview',
+        'gemini-3.1-flash-lite-preview',
+        'gemini-2.5-flash',
+        'gemini-2.5-flash-lite',
+        'gemini-3.1-pro-preview'
+      ];
+
+      try {
+        const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        if (listRes.ok) {
+          const listData = await listRes.json();
+          const available = (listData.models || [])
+            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+            .map(m => m.name.replace(/^models\//, ''))
+            .filter(name =>
+              /^gemini-(3|2\.5)/i.test(name) &&
+              !/(tts|audio|live|embedding|imagen|veo|robotics|computer-use|deep-research)/i.test(name)
+            );
+          available.forEach(name => {
+            if (!models.includes(name)) models.push(name);
+          });
+        }
+      } catch (e) {}
+
+      let lastError = null;
+
+      for (const model of models) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              temperature: 0.1
+            }
+          })
+        });
+
+        if (!response.ok) {
+          const errText = await response.text();
+          lastError = new Error(`API-Fehler (${response.status}): ${errText.slice(0, 160)}`);
+          if (response.status === 404 || (response.status === 400 && hasImage && /modality|image|input/i.test(errText))) {
+            continue;
+          }
+          throw lastError;
+        }
+
+        const data = await response.json();
+        const rawJsonText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+        const cleanedJson = rawJsonText.replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(cleanedJson);
+        if (!Array.isArray(parsed)) throw new Error('Unerwartetes Antwortformat der KI.');
+        return parsed;
+      }
+
+      throw lastError || new Error('Kein verfügbares Gemini-Modell gefunden.');
+    }
+
+    async function analyzePhotoWithGemini() {
+      if (!selectedPhotoBase64) return;
+      const deck = getActiveDeck();
+      const langName = deck.name;
+      const isRussian = deck.ttsCode === 'ru' || /russisch/i.test(langName);
+      const btn = document.getElementById('btn-run-photo-ai');
+      btn.disabled = true;
+      showScannerStatus(`⏳ KI liest Foto für ${langName} aus, folgt Verbindungslinien und korrigiert Schreibweisen...`, 'info');
+
+      const scriptHint = isRussian
+        ? 'Gib die russischen Wörter unbedingt in kyrillischer Originalschrift (ohne Betonungsstriche und ohne Lautschrift-Klammern) aus.'
+        : `Ergänze fehlende Akzente/Sonderzeichen der Sprache ${langName} und korrigiere offensichtliche Schreibfehler.`;
+
+      const prompt = `Du bist ein präziser ${langName}-Deutsch-Vokabel-Extraktor für Schüler.
+Analysiere dieses Bild (Schulbuchseite, handschriftlicher Schmierzettel oder Zuordnungsaufgabe).
+WICHTIG:
+1. Falls Wörter auf der linken und rechten Seite mit gezeichneten Linien/Strichen verbunden sind, folge den Linien exakt und ordne jedes Wort in ${langName} der verbundenen deutschen Bedeutung zu.
+2. ${scriptHint}
+3. Ignoriere Seitenzahlen, Überschriften oder reine Aufgabenstellungen.
+4. Gib ausschließlich ein JSON-Array von Objekten zurück im Format: [{"Word": "Wort auf ${langName}", "Meaning": "deutsche Bedeutung"}].`;
+
+      try {
+        const result = await callGeminiAPI([
+          { text: prompt },
+          { inlineData: { mimeType: selectedPhotoMime, data: selectedPhotoBase64 } }
+        ]);
+        if (result) {
+          extractedPairs = result
+            .filter(r => r && r.Word && r.Meaning)
+            .map(r => ({ Word: String(r.Word).trim(), Meaning: String(r.Meaning).trim() }));
+          renderExtractedPreview();
+          showScannerStatus(`✓ ${extractedPairs.length} Vokabelpaare erkannt! Prüfe kurz die Vorschau und klicke unten auf Speichern.`, 'success');
+        }
+      } catch (err) {
+        showScannerStatus(`Fehler beim Auslesen: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function analyzeTextWithGemini() {
+      const raw = document.getElementById('raw-text-input').value.trim();
+      if (!raw) return;
+      const deck = getActiveDeck();
+      const langName = deck.name;
+      const isRussian = deck.ttsCode === 'ru' || /russisch/i.test(langName);
+      const btn = document.getElementById('btn-run-text-ai');
+      btn.disabled = true;
+      showScannerStatus(`⏳ KI räumt Text auf und sortiert ${langName} & Deutsch...`, 'info');
+
+      const scriptHint = isRussian ? 'Verwende für das russische Wort kyrillische Schrift.' : 'Korrigiere Tippfehler/Sonderzeichen.';
+      const prompt = `Extrahiere alle ${langName}-Deutsch-Vokabelpaare aus dem folgenden Text (${scriptHint}) und gib ausschließlich ein JSON-Array zurück: [{"Word": "Wort auf ${langName}", "Meaning": "deutsche Bedeutung"}].\n\nText:\n${raw}`;
+
+      try {
+        const result = await callGeminiAPI([{ text: prompt }]);
+        if (result) {
+          extractedPairs = result
+            .filter(r => r && r.Word && r.Meaning)
+            .map(r => ({ Word: String(r.Word).trim(), Meaning: String(r.Meaning).trim() }));
+          renderExtractedPreview();
+          showScannerStatus(`✓ ${extractedPairs.length} saubere Vokabelpaare erstellt!`, 'success');
+        }
+      } catch (err) {
+        showScannerStatus(`Fehler: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function parseTextWithoutAI() {
+      const raw = document.getElementById('raw-text-input').value.trim();
+      if (!raw) return;
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const pairs = [];
+
+      for (const line of lines) {
+        const match = line.match(/^(.+?)\s*(?:\t|=|–|—|-|:|;)\s*(.+)$/);
+        if (match) {
+          pairs.push({ Word: match[1].trim(), Meaning: match[2].trim() });
+        }
+      }
+
+      if (!pairs.length) {
+        showScannerStatus('Keine Trennzeichen (=, -, :, Tab) gefunden. Nutze „Mit KI aufräumen“ oder trenne mit =.', 'error');
+        return;
+      }
+
+      extractedPairs = pairs;
+      renderExtractedPreview();
+      showScannerStatus(`⚡ ${pairs.length} Zeilen automatisch getrennt.`, 'success');
+    }
+
+    function renderExtractedPreview() {
+      const section = document.getElementById('extracted-preview-section');
+      const container = document.getElementById('extracted-rows-container');
+      const saveBtn = document.getElementById('btn-save-extracted');
+      document.getElementById('extracted-count').textContent = extractedPairs.length;
+
+      section.classList.remove('hidden');
+      saveBtn.classList.toggle('hidden', extractedPairs.length === 0);
+      container.innerHTML = '';
+
+      extractedPairs.forEach((pair, idx) => {
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-12 gap-1.5 px-2.5 py-1.5 items-center bg-white dark:bg-slate-900';
+        row.innerHTML = `
+          <input type="text" value="${escapeHtml(pair.Word)}" onchange="extractedPairs[${idx}].Word = this.value.trim()" class="col-span-5 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+          <input type="text" value="${escapeHtml(pair.Meaning)}" onchange="extractedPairs[${idx}].Meaning = this.value.trim()" class="col-span-6 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          <button type="button" onclick="removeExtractedRow(${idx})" class="col-span-1 text-center text-rose-500 hover:text-rose-700 font-bold text-xs">✕</button>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function addExtractedRow() {
+      extractedPairs.push({ Word: '', Meaning: '' });
+      renderExtractedPreview();
+    }
+
+    function removeExtractedRow(idx) {
+      extractedPairs.splice(idx, 1);
+      renderExtractedPreview();
+    }
+
+    function commitExtractedToDeck() {
+      const deck = getActiveDeck();
+      const valid = extractedPairs.filter(p => p.Word && p.Meaning);
+      if (!valid.length) return;
+
+      valid.forEach(pair => {
+        const idx = deck.vocabList.findIndex(v => v.Word.toLowerCase() === pair.Word.toLowerCase());
+        if (idx !== -1) {
+          deck.vocabList[idx].Meaning = pair.Meaning;
+        } else {
+          deck.vocabList.unshift({ Word: pair.Word, Meaning: pair.Meaning });
+        }
+      });
+
+      saveAllDecks();
+      closeScannerModal();
+      loadNextQuestion();
+    }
+
+    // =========================================================================
+    // 9. VOCABULARY MANAGER MODAL (BACKUP, RESTORE, CLEAR & DELETE DECK)
+    // =========================================================================
+    function openManagerModal() {
+      const deck = getActiveDeck();
+      document.getElementById('manager-title').textContent = `${deck.flag || '📚'} ${deck.name} (${deck.vocabList.length})`;
+      document.getElementById('manager-status-banner').classList.add('hidden');
+      document.getElementById('manager-search').value = '';
+      document.getElementById('manager-filter').value = 'all';
+
+      const delDeckBtn = document.getElementById('btn-delete-deck');
+      delDeckBtn.classList.toggle('hidden', Object.keys(appState.decks).length <= 1);
+
+      renderManagerList();
+      document.getElementById('manager-modal').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function showManagerBanner(msg) {
+      const banner = document.getElementById('manager-status-banner');
+      banner.textContent = msg;
+      banner.classList.remove('hidden');
+    }
+
+    function exportBackupJSON() {
+      const deck = getActiveDeck();
+      const payload = {
+        app: 'VokabelCoach',
+        version: 3,
+        languageName: deck.name,
+        flag: deck.flag,
+        speechLang: deck.speechLang,
+        ttsCode: deck.ttsCode,
+        accents: deck.accents,
+        exportedAt: new Date().toISOString(),
+        vocabList: deck.vocabList,
+        progressMap: deck.progressMap,
+        streak: deck.streak
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const safeName = deck.name.toLowerCase().replace(/[^a-z0-9äöüß]+/gi, '_');
+      a.href = url;
+      a.download = `vokabelcoach_${safeName}_${dateStr}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showManagerBanner(`✓ Backup für ${deck.name} (${deck.vocabList.length} Vokabeln) gespeichert.`);
+    }
+
+    function handleBackupFileSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const text = String(e.target.result || '').trim();
+          if (file.name.toLowerCase().endsWith('.csv') || !text.startsWith('{')) {
+            const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const imported = [];
+            for (let i = 0; i < lines.length; i++) {
+              if (i === 0 && /^word\s*,/i.test(lines[i])) continue;
+              const match = lines[i].match(/^"?(.*?)"?\s*,\s*"?(.*?)"?$/);
+              if (match && match[1] && match[2]) {
+                imported.push({
+                  Word: match[1].replace(/""/g, '"').trim(),
+                  Meaning: match[2].replace(/""/g, '"').trim()
+                });
+              }
+            }
+            if (!imported.length) throw new Error('Keine gültigen Vokabeln in der CSV-Datei gefunden.');
+            applyImportedBackup({ vocabList: imported, progressMap: {}, streak: 0 }, false);
+            return;
+          }
+
+          const parsed = JSON.parse(text);
+          if (!parsed || !Array.isArray(parsed.vocabList) || !parsed.vocabList.length) {
+            throw new Error('Ungültige Backup-Datei.');
+          }
+
+          openConfirmDialog(
+            'Wie soll das Backup geladen werden?',
+            `Datei enthält ${parsed.vocabList.length} Vokabeln. Klicke auf „OK“, um dieses Fach komplett wiederherzustellen, oder auf „Nur ergänzen“, um nur neue Vokabeln hinzuzufügen.`,
+            () => applyImportedBackup(parsed, true)
+          );
+
+          const cancelBtn = document.getElementById('confirm-cancel');
+          const origCancel = cancelBtn.onclick;
+          cancelBtn.textContent = 'Nur ergänzen';
+          cancelBtn.onclick = () => {
+            cancelBtn.textContent = 'Abbrechen';
+            cancelBtn.onclick = origCancel;
+            closeConfirmModal();
+            applyImportedBackup(parsed, false);
+          };
+        } catch (err) {
+          showManagerBanner(`Fehler beim Laden: ${err.message}`);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function applyImportedBackup(parsed, replaceAll) {
+      const cancelBtn = document.getElementById('confirm-cancel');
+      if (cancelBtn) cancelBtn.textContent = 'Abbrechen';
+
+      const deck = getActiveDeck();
+      if (replaceAll) {
+        deck.vocabList = parsed.vocabList.filter(v => v && v.Word && v.Meaning);
+        deck.progressMap = parsed.progressMap || {};
+        deck.streak = parsed.streak || 0;
+        deck.requeueList = [];
+        deck.recentHistory = [];
+        showManagerBanner(`✓ Komplettes Backup (${deck.vocabList.length} Vokabeln & Lernstand) wiederhergestellt.`);
+      } else {
+        let added = 0;
+        parsed.vocabList.forEach(item => {
+          if (!item || !item.Word || !item.Meaning) return;
+          const idx = deck.vocabList.findIndex(v => v.Word.toLowerCase() === item.Word.toLowerCase());
+          if (idx === -1) {
+            deck.vocabList.unshift({ Word: item.Word.trim(), Meaning: item.Meaning.trim() });
+            added++;
+          } else {
+            deck.vocabList[idx].Meaning = item.Meaning.trim();
+          }
+        });
+        showManagerBanner(`✓ ${added} neue Vokabeln ergänzt (dein bisheriger Lernstand blieb erhalten).`);
+      }
+
+      saveAllDecks();
+      document.getElementById('manager-title').textContent = `${deck.flag || '📚'} ${deck.name} (${deck.vocabList.length})`;
+      renderManagerList();
+      loadNextQuestion();
+    }
+
+    function closeManagerModal() {
+      document.getElementById('manager-modal').classList.add('hidden');
+    }
+
+    function renderManagerList() {
+      const deck = getActiveDeck();
+      const q = document.getElementById('manager-search').value.toLowerCase().trim();
+      const filter = document.getElementById('manager-filter').value;
+      const container = document.getElementById('manager-list-container');
+      container.innerHTML = '';
+
+      const filtered = deck.vocabList.filter(v => {
+        const prog = getProgress(deck, v.Word);
+        const totalHits = prog.flDe + prog.deFl;
+        const mastered = isWordMastered(deck, v.Word);
+        if (filter === 'new' && totalHits > 0) return false;
+        if (filter === 'learning' && (totalHits === 0 || mastered)) return false;
+        if (filter === 'mastered' && !mastered) return false;
+        if (q && !v.Word.toLowerCase().includes(q) && !v.Meaning.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Keine passenden Vokabeln gefunden.</div>`;
+        return;
+      }
+
+      filtered.slice(0, 250).forEach(v => {
+        const prog = getProgress(deck, v.Word);
+        const mastered = isWordMastered(deck, v.Word);
+        const row = document.createElement('div');
+        row.className = 'px-4 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50 dark:hover:bg-slate-800/40';
+        row.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="font-bold text-xs sm:text-sm text-slate-900 dark:text-white truncate">${escapeHtml(v.Word)}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(v.Meaning)}</div>
+          </div>
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${mastered ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}">
+              ${mastered ? '★ Gemeistert' : `${prog.flDe}/5 · ${prog.deFl}/5`}
+            </span>
+            <button type="button" onclick="deleteWordFromDeck('${escapeJs(v.Word)}')" class="p-1 text-slate-400 hover:text-rose-500 text-xs" title="Löschen">✕</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function deleteWordFromDeck(word) {
+      const deck = getActiveDeck();
+      deck.vocabList = deck.vocabList.filter(v => v.Word !== word);
+      delete deck.progressMap[word];
+      saveAllDecks();
+      document.getElementById('manager-title').textContent = `${deck.flag || '📚'} ${deck.name} (${deck.vocabList.length})`;
+      renderManagerList();
+      if (currentQuestion && currentQuestion.item.Word === word) {
+        loadNextQuestion();
+      }
+    }
+
+    function exportActiveDeckCSV() {
+      const deck = getActiveDeck();
+      const lines = ['Word,Meaning', ...deck.vocabList.map(v => `"${v.Word.replace(/"/g, '""')}","${v.Meaning.replace(/"/g, '""')}"`)];
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeName = deck.name.toLowerCase().replace(/[^a-z0-9äöüß]+/gi, '_');
+      a.href = url;
+      a.download = `${safeName}_vokabeln.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetActiveDeckProgress() {
+      const deck = getActiveDeck();
+      openConfirmDialog(
+        'Lernstand zurücksetzen?',
+        `Möchtest du den Lernfortschritt für „${deck.name}“ auf 0 setzen? Deine Vokabeln bleiben erhalten.`,
+        () => {
+          deck.progressMap = {};
+          deck.streak = 0;
+          deck.requeueList = [];
+          deck.recentHistory = [];
+          saveAllDecks();
+          renderManagerList();
+          loadNextQuestion();
+        }
+      );
+    }
+
+    function clearActiveDeckWords() {
+      const deck = getActiveDeck();
+      openConfirmDialog(
+        `Alle Vokabeln in „${deck.name}“ leeren?`,
+        `Möchtest du alle ${deck.vocabList.length} Vokabeln aus „${deck.name}“ löschen, um komplett mit deinen eigenen gescannten Vokabeln zu starten?`,
+        () => {
+          deck.vocabList = [];
+          deck.progressMap = {};
+          deck.streak = 0;
+          deck.requeueList = [];
+          deck.recentHistory = [];
+          saveAllDecks();
+          closeManagerModal();
+          loadNextQuestion();
+        }
+      );
+    }
+
+    function deleteCurrentLanguageDeck() {
+      const keys = Object.keys(appState.decks);
+      if (keys.length <= 1) return;
+      const deck = getActiveDeck();
+      openConfirmDialog(
+        `Fach „${deck.name}“ löschen?`,
+        `Möchtest du den gesamten Reiter „${deck.name}“ inklusive aller Vokabeln darin entfernen?`,
+        () => {
+          delete appState.decks[deck.id];
+          appState.activeDeckId = Object.keys(appState.decks)[0];
+          saveAllDecks();
+          closeManagerModal();
+          renderLanguageTabs();
+          applyActiveLanguageUI();
+          loadNextQuestion();
+        }
+      );
+    }
+
+    // =========================================================================
+    // 10. AUDIO (DYNAMIC LANGUAGE TTS + SOUND EFFECTS) & SPEECH RECOGNITION
+    // =========================================================================
+    function initAudioEngine() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      } catch (e) {}
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => {
+          cachedVoices = {};
+          window.speechSynthesis.getVoices();
+        };
+      }
+    }
+
+    function playSoundEffect(type) {
+      try {
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'success') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.linearRampToValueAtTime(175, now + 0.18);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        }
+      } catch (e) {}
+    }
+
+    function speakForeignText(text, rate = 1.0) {
+      if (!text) return;
+      const deck = getActiveDeck();
+      const speechLang = deck.speechLang || 'fr-FR';
+      const ttsCode = deck.ttsCode || 'fr';
+      const isSlow = rate < 0.9;
+
+      if (fallbackAudioEl) {
+        try { fallbackAudioEl.pause(); } catch (e) {}
+        fallbackAudioEl = null;
+      }
+
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+
+      if (isSlow && navigator.onLine !== false) {
+        playCloudTTSFallback(text, ttsCode, 0.65, () => {
+          speakWithBrowserSynthesis(text, speechLang, ttsCode, 0.45, true);
+        });
+        return;
+      }
+
+      speakWithBrowserSynthesis(text, speechLang, ttsCode, rate, isSlow);
+    }
+
+    function speakWithBrowserSynthesis(text, speechLang, ttsCode, rate, isSlow) {
+      let started = false;
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const spokenText = isSlow ? text.trim().replace(/\s+/g, ', ') : text;
+          const utterance = new SpeechSynthesisUtterance(spokenText);
+          utterance.lang = speechLang;
+          utterance.rate = isSlow ? 0.45 : rate;
+          utterance.volume = 1.0;
+
+          if (!cachedVoices[speechLang]) {
+            const voices = window.speechSynthesis.getVoices();
+            const prefix = speechLang.split('-')[0].toLowerCase();
+            cachedVoices[speechLang] =
+              voices.find(v => v.lang === speechLang && !v.localService) ||
+              voices.find(v => v.lang === speechLang) ||
+              voices.find(v => v.lang.toLowerCase().startsWith(prefix)) ||
+              null;
+          }
+          if (cachedVoices[speechLang]) utterance.voice = cachedVoices[speechLang];
+
+          utterance.onstart = () => { started = true; };
+          utterance.onerror = () => { if (!started) playCloudTTSFallback(text, ttsCode, rate); };
+          window.speechSynthesis.speak(utterance);
+
+          setTimeout(() => {
+            if (!started && !window.speechSynthesis.speaking) {
+              playCloudTTSFallback(text, ttsCode, rate);
+            }
+          }, 300);
+          return;
+        } catch (e) {}
+      }
+
+      playCloudTTSFallback(text, ttsCode, rate);
+    }
+
+    function playCloudTTSFallback(text, ttsCode, rate = 1.0, onFail = null) {
+      try {
+        const encoded = encodeURIComponent(text);
+        const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${encodeURIComponent(ttsCode)}&client=tw-ob&q=${encoded}`;
+        fallbackAudioEl = new Audio(url);
+        fallbackAudioEl.playbackRate = rate;
+        fallbackAudioEl.preservesPitch = true;
+        fallbackAudioEl.onerror = () => { if (typeof onFail === 'function') onFail(); };
+        fallbackAudioEl.play().catch(() => {
+          if (typeof onFail === 'function') onFail();
+        });
+      } catch (e) {
+        if (typeof onFail === 'function') onFail();
+      }
+    }
+
+    function speakCurrentForeign(rate = 1.0) {
+      if (!currentQuestion) return;
+      speakForeignText(currentQuestion.item.Word, rate);
+    }
+
+    function toggleSpeechRecognition(targetContext) {
+      if (isRecording) {
+        stopSpeechRecognition();
+        return;
+      }
+
+      const SpeechRecognitionClass = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognitionClass) {
+        document.getElementById('feedback-title').textContent = 'Spracherkennung in diesem Browser nicht verfügbar.';
+        return;
+      }
+
+      const deck = getActiveDeck();
+      const expectGerman = currentQuestion && currentQuestion.dir === 'fl-de';
+      const langCode = expectGerman ? 'de-DE' : (deck.speechLang || 'fr-FR');
+
+      recognition = new SpeechRecognitionClass();
+      recognition.lang = langCode;
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 3;
+
+      isRecording = true;
+      setMicRecordingVisual(targetContext, true);
+      document.getElementById('feedback-title').textContent = 'Höre zu... sprich jetzt!';
+
+      recognition.onresult = (event) => {
+        const results = event.results[0];
+        let bestTranscript = results[0].transcript.trim();
+
+        if (targetContext === 'type') {
+          const input = document.getElementById('type-input');
+          input.value = bestTranscript;
+          input.focus();
+          document.getElementById('feedback-title').textContent = `Erkannt: „${bestTranscript}“ — Prüfen drücken`;
+        } else if (targetContext === 'speak' && currentQuestion && !currentQuestion.answered) {
+          document.getElementById('speech-transcript').textContent = `„${bestTranscript}“`;
+          let matched = false;
+          for (let i = 0; i < results.length; i++) {
+            const cand = results[i].transcript.trim();
+            if (checkTypedAnswer(cand, currentQuestion.item, currentQuestion.dir)) {
+              bestTranscript = cand;
+              matched = true;
+              break;
+            }
+          }
+          evaluateAnswer(matched, bestTranscript);
+        }
+      };
+
+      recognition.onerror = () => {
+        stopSpeechRecognition();
+        document.getElementById('feedback-title').textContent = 'Mikrofon nicht erkannt oder Freigabe verweigert.';
+      };
+
+      recognition.onend = () => {
+        stopSpeechRecognition();
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        stopSpeechRecognition();
+      }
+    }
+
+    function stopSpeechRecognition() {
+      isRecording = false;
+      setMicRecordingVisual('type', false);
+      setMicRecordingVisual('speak', false);
+      if (recognition) {
+        try { recognition.stop(); } catch (e) {}
+        recognition = null;
+      }
+    }
+
+    function setMicRecordingVisual(ctx, active) {
+      const bigBtn = document.getElementById('big-mic-btn');
+      const smallBtn = document.getElementById('type-mic-btn');
+      if (ctx === 'speak' && bigBtn) {
+        bigBtn.classList.toggle('mic-recording', active);
+        bigBtn.classList.toggle('bg-rose-600', active);
+        bigBtn.classList.toggle('bg-indigo-600', !active);
+      }
+      if (ctx === 'type' && smallBtn) {
+        smallBtn.classList.toggle('mic-recording', active);
+        smallBtn.classList.toggle('text-rose-600', active);
+      }
+    }
+
+    // =========================================================================
+    // 11. UI HELPERS (ACCENTS, CYRILLIC KEYBOARD, KEYBOARD, DARK MODE)
+    // =========================================================================
+    function insertCharAtCursor(char) {
+      const input = document.getElementById('type-input');
+      if (input.disabled) return;
+      const start = input.selectionStart || input.value.length;
+      const end = input.selectionEnd || input.value.length;
+      input.value = input.value.slice(0, start) + char + input.value.slice(end);
+      input.focus();
+      input.setSelectionRange(start + 1, start + 1);
+    }
+
+    function renderAccentButtons() {
+      const deck = getActiveDeck();
+      const accents = Array.isArray(deck.accents) ? deck.accents : [];
+      const bar = document.getElementById('accent-bar');
+      bar.innerHTML = '';
+
+      if (!accents.length) {
+        bar.classList.add('hidden');
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      accents.forEach(char => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = char;
+        btn.className = 'w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-950 font-bold text-xs sm:text-sm text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 transition-colors';
+        btn.onclick = () => insertCharAtCursor(char);
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderCyrillicKeyboard() {
+      const grid = document.getElementById('cyrillic-keys-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      CYRILLIC_ALPHABET.forEach(char => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = char;
+        btn.className = 'w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white hover:bg-indigo-100 dark:bg-slate-900 dark:hover:bg-indigo-950 font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 shadow-2xs transition-colors';
+        btn.onclick = () => insertCharAtCursor(char);
+        grid.appendChild(btn);
+      });
+    }
+
+    function toggleCyrillicKeyboard() {
+      cyrillicKeyboardVisible = !cyrillicKeyboardVisible;
+      const grid = document.getElementById('cyrillic-keys-grid');
+      const label = document.getElementById('cyrillic-toggle-label');
+      grid.classList.toggle('hidden', !cyrillicKeyboardVisible);
+      if (label) {
+        label.textContent = cyrillicKeyboardVisible
+          ? 'Kyrillische Tastatur (А–Я) ausblenden'
+          : 'Kyrillische Tastatur (А–Я) einblenden';
+      }
+    }
+
+    function setupKeyboardShortcuts() {
+      document.addEventListener('keydown', (e) => {
+        if (!document.getElementById('scanner-modal').classList.contains('hidden')) return;
+        if (!document.getElementById('manager-modal').classList.contains('hidden')) return;
+        if (!document.getElementById('edit-modal').classList.contains('hidden')) return;
+        if (!document.getElementById('confirm-modal').classList.contains('hidden')) return;
+        if (!document.getElementById('addlang-modal').classList.contains('hidden')) return;
+
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handlePrimaryAction();
+        } else if (currentQuestion && currentQuestion.subMode === 'mc' && !currentQuestion.answered && ['1', '2', '3', '4'].includes(e.key)) {
+          const btns = document.querySelectorAll('.mc-option');
+          const idx = parseInt(e.key, 10) - 1;
+          if (btns[idx]) btns[idx].click();
+        }
+      });
+    }
+
+    function initDarkMode() {
+      try {
+        const saved = localStorage.getItem(KEYS.theme);
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = saved ? saved === 'dark' : prefersDark;
+        document.documentElement.classList.toggle('dark', isDark);
+        updateThemeIcons(isDark);
+      } catch (e) {}
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(KEYS.theme, isDark ? 'dark' : 'light');
+      updateThemeIcons(isDark);
+    }
+
+    function updateThemeIcons(isDark) {
+      document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+      document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+    }
+
+    function openConfirmDialog(title, text, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-text').textContent = text;
+      const okBtn = document.getElementById('confirm-ok');
+      okBtn.onclick = () => {
+        closeConfirmModal();
+        onConfirm();
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function escapeJs(str) {
+      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
